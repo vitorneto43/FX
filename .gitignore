@@ -3,3 +3,13 @@ dist
 .env
 *.log
 .DS_Store
+
+# Backups
+backend-backup-v2/
+frontend-backup-v2/
+
+# Arquivos de ambiente
+backend/.env
+frontend/.env
+frontend/.env.local
+.env.local
