@@ -1,3 +1,23 @@
-import type{ReactNode}from'react';import type{User}from'../types';
-export type Page='dashboard'|'projects'|'planning'|'purchases'|'stock'|'documents'|'quality'|'products'|'clients'|'suppliers'|'users';
-export function Layout(p:{user:User;page:Page;setPage:(x:Page)=>void;logout:()=>void;children:ReactNode}){const items:Array<[Page,string]>=[['dashboard','Painel'],['projects','Projetos'],['planning','Planejamento'],['purchases','Compras'],['stock','Estoque'],['documents','Documentos'],['quality','Qualidade'],['products','Produtos'],['clients','Clientes'],['suppliers','Fornecedores']];if(p.user.role==='admin')items.push(['users','Usuários']);return <div className="app-shell"><aside className="sidebar"><div className="brand">FX</div><div className="user-box"><strong>{p.user.name}</strong><span>{p.user.role}</span></div><nav>{items.map(([k,l])=><button key={k} className={p.page===k?'nav active':'nav'} onClick={()=>p.setPage(k)}>{l}</button>)}</nav><button className="logout" onClick={p.logout}>Sair</button></aside><main className="main">{p.children}</main></div>}
+import type { ReactNode } from "react";
+import type { User } from "../types";
+
+export type Page=
+  "dashboard"|"works"|"planning"|"purchases"|"receiving"|"clients"|"suppliers"|
+  "products"|"documents"|"quality"|"reports"|"settings"|"users";
+
+export function Layout(props:{user:User;page:Page;setPage:(p:Page)=>void;logout:()=>void;children:ReactNode}){
+  const items:Array<[Page,string]>=[
+    ["dashboard","Painel"],["works","Obras"],["planning","Planejamento técnico"],
+    ["purchases","Compras"],["receiving","Conferência e separação"],
+    ["clients","Clientes"],["suppliers","Fornecedores"],["products","Produtos"],
+    ["documents","Documentos"],["quality","Qualidade"],["reports","Relatórios"],
+    ["settings","Configurações"]
+  ];
+  if(props.user.role==="admin")items.push(["users","Usuários"]);
+  return <div className="app-shell"><aside className="sidebar">
+    <div className="brand">FX</div><div className="user-box"><strong>{props.user.name}</strong><span>{props.user.role}</span></div>
+    <nav>{items.map(([k,l])=><button key={k} className={props.page===k?"nav active":"nav"} onClick={()=>props.setPage(k)}>{l}</button>)}</nav>
+    <div className="principle">A obra é a entidade central. Todas as demais funções derivam dela.</div>
+    <button className="logout" onClick={props.logout}>Sair</button>
+  </aside><main className="main">{props.children}</main></div>;
+}

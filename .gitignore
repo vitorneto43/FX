@@ -18,3 +18,10 @@ frontend/.env.local
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts
+# Backups V3
+backend-backup-v3/
+frontend-backup-v3/
+
+# Backups V5
+backend-backup-v5/
+frontend-backup-v5/

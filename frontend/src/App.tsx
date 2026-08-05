@@ -1,2 +1,40 @@
-import{useState}from'react';import{Layout,type Page}from'./components/Layout';import{AuthPage}from'./pages/AuthPage';import{DashboardPage}from'./pages/DashboardPage';import{ProductsPage}from'./pages/ProductsPage';import{StockPage}from'./pages/StockPage';import{ContactsPage}from'./pages/ContactsPage';import{WorksPage}from'./pages/WorksPage';import{PurchasesPage}from'./pages/PurchasesPage';import{UsersPage}from'./pages/UsersPage';import{PlanningPage}from'./pages/PlanningPage';import{DocumentsPage}from'./pages/DocumentsPage';import{QualityPage}from'./pages/QualityPage';import type{User}from'./types';
-export default function App(){const[user,setUser]=useState<User|null>(()=>{const r=localStorage.getItem('fx_user');return r?JSON.parse(r):null}),[page,setPage]=useState<Page>('dashboard');function onAuth(t:string,u:User){localStorage.setItem('fx_token',t);localStorage.setItem('fx_user',JSON.stringify(u));setUser(u)}function logout(){localStorage.removeItem('fx_token');localStorage.removeItem('fx_user');setUser(null)}if(!user)return <AuthPage onAuth={onAuth}/>;return <Layout user={user} page={page} setPage={setPage} logout={logout}>{page==='dashboard'&&<DashboardPage/>}{page==='projects'&&<WorksPage/>}{page==='planning'&&<PlanningPage/>}{page==='purchases'&&<PurchasesPage/>}{page==='stock'&&<StockPage/>}{page==='documents'&&<DocumentsPage/>}{page==='quality'&&<QualityPage/>}{page==='products'&&<ProductsPage/>}{page==='clients'&&<ContactsPage kind="clients"/>}{page==='suppliers'&&<ContactsPage kind="suppliers"/>}{page==='users'&&user.role==='admin'&&<UsersPage/>}</Layout>}
+import { useState } from "react";
+import { Layout,type Page } from "./components/Layout";
+import { AuthPage } from "./pages/AuthPage";
+import { OperationalDashboardPage } from "./pages/OperationalDashboardPage";
+import { OperationalWorksPage } from "./pages/OperationalWorksPage";
+import { PlanningPage } from "./pages/PlanningPage";
+import { PurchasesPage } from "./pages/PurchasesPage";
+import { ReceivingSeparationPage } from "./pages/ReceivingSeparationPage";
+import { ContactsPage } from "./pages/ContactsPage";
+import { ProductsPage } from "./pages/ProductsPage";
+import { DocumentsPage } from "./pages/DocumentsPage";
+import { QualityPage } from "./pages/QualityPage";
+import { UsersPage } from "./pages/UsersPage";
+import type { User } from "./types";
+import { OperationalPanelPage } from "./pages/OperationalPanelPage";
+
+function Placeholder({title}:{title:string}){return <div className="card"><h1>{title}</h1><p>Módulo preparado para a próxima etapa.</p></div>}
+
+export default function App(){
+  const[user,setUser]=useState<User|null>(()=>{const raw=localStorage.getItem("fx_user");return raw?JSON.parse(raw):null});
+  const[page,setPage]=useState<Page>("dashboard");
+  function onAuth(token:string,u:User){localStorage.setItem("fx_token",token);localStorage.setItem("fx_user",JSON.stringify(u));setUser(u)}
+  function logout(){localStorage.removeItem("fx_token");localStorage.removeItem("fx_user");setUser(null)}
+  if(!user)return <AuthPage onAuth={onAuth}/>;
+  return <Layout user={user} page={page} setPage={setPage} logout={logout}>
+    {page==="dashboard"&&<OperationalPanelPage/>}
+    {page==="works"&&<OperationalWorksPage/>}
+    {page==="planning"&&<PlanningPage/>}
+    {page==="purchases"&&<PurchasesPage/>}
+    {page==="receiving"&&<ReceivingSeparationPage/>}
+    {page==="clients"&&<ContactsPage kind="clients"/>}
+    {page==="suppliers"&&<ContactsPage kind="suppliers"/>}
+    {page==="products"&&<ProductsPage/>}
+    {page==="documents"&&<DocumentsPage/>}
+    {page==="quality"&&<QualityPage/>}
+    {page==="reports"&&<Placeholder title="Relatórios"/>}
+    {page==="settings"&&<Placeholder title="Configurações"/>}
+    {page==="users"&&user.role==="admin"&&<UsersPage/>}
+  </Layout>;
+}

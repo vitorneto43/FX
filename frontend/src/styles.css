@@ -14,3 +14,21 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dt{color:#6b7280;font-siz
 @media(max-width:760px){.app-shell{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:10;padding:12px}.brand{font-size:26px;margin-bottom:8px}.user-box{display:none}nav{display:flex;overflow:auto}.nav{white-space:nowrap}.logout{margin:8px 0 0}.main{padding:16px}.metrics,.work-grid,.form-grid,.split{grid-template-columns:1fr}}
 /* cole no final de frontend/src/styles.css */
 .quality-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quality-form textarea{min-height:92px;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;resize:vertical;font:inherit}.quality-form button{grid-column:1/-1}.split>div{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:16px}.split>div button{border:0;border-radius:10px;padding:11px 14px;background:#2563eb;color:#fff;font-weight:700}@media(max-width:760px){.quality-form{grid-template-columns:1fr}}
+/* Acrescentado automaticamente ao final de styles.css */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.metric-value{font-size:2rem;font-weight:800;margin-bottom:4px}
+.kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px}
+.kanban-col{min-width:245px;max-width:245px;background:#f3f4f6;border-radius:12px;padding:12px}
+.kanban-col h3{font-size:.95rem;margin:0 0 10px}
+.work-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:10px}
+.work-card em{font-style:normal;color:#b45309;font-size:.82rem}
+.work-card small{color:#4b5563}
+.stage-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.stage-buttons button{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:7px 9px}
+.stage-buttons .active-stage{background:#2563eb;color:#fff;border-color:#2563eb}
+.selected-row{background:#dbeafe}
+.principle{font-size:.74rem;line-height:1.35;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px;margin:12px}
+/* Acrescentado automaticamente a styles.css */
+.metric-button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:16px;cursor:pointer}
+.metric-button strong{font-size:2rem}
+.metric-button:hover{border-color:#2563eb}
