@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import type { User } from "../types";
 
 export type Page=
-  "dashboard"|"works"|"planning"|"purchases"|"receiving"|"clients"|"suppliers"|
+  "dashboard"|"works"|"technical_projects"|"planning"|"purchases"|"receiving"|"clients"|"suppliers"|
   "products"|"documents"|"quality"|"reports"|"settings"|"users";
 
 export function Layout(props:{user:User;page:Page;setPage:(p:Page)=>void;logout:()=>void;children:ReactNode}){
   const items:Array<[Page,string]>=[
-    ["dashboard","Painel"],["works","Obras"],["planning","Planejamento técnico"],
+    ["dashboard","Painel"],["works","Obras"],["technical_projects","Projetos técnicos"],["planning","Planejamento técnico"],
     ["purchases","Compras"],["receiving","Conferência e separação"],
     ["clients","Clientes"],["suppliers","Fornecedores"],["products","Produtos"],
     ["documents","Documentos"],["quality","Qualidade"],["reports","Relatórios"],

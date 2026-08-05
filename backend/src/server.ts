@@ -24,7 +24,9 @@ app.use('/api/auth',authRouter);app.use('/api/dashboard',dashboardRouter);app.us
 app.use((e:unknown,_q:express.Request,res:express.Response,_n:express.NextFunction)=>{console.error(e);res.status(500).json({message:e instanceof Error?e.message:'Erro interno.'});});
 app.use("/api/operations", operationsRouter);
 app.use("/api/operational-panel", operationalPanelRouter);
+app.use("/api/technical-projects", technicalProjectsRouter);
 const port=Number(process.env.PORT||3001);if(process.env.VERCEL!=='1')app.listen(port,()=>console.log(`FX API em http://localhost:${port}`));
 export default app;
 import { operationsRouter } from "./routes/operations.js";
 import { operationalPanelRouter } from "./routes/operationalPanel.js";
+import { technicalProjectsRouter } from "./routes/technicalProjects.js";
