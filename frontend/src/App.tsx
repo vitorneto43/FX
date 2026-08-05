@@ -15,6 +15,7 @@ import type { User } from "./types";
 import { OperationalPanelPage } from "./pages/OperationalPanelPage";
 import { TechnicalProjectsPage } from "./pages/TechnicalProjectsPage";
 import { ProjectEngineeringPage } from "./pages/ProjectEngineeringPage";
+import { WorkCentralPage } from "./pages/WorkCentralPage";
 
 function Placeholder({title}:{title:string}){return <div className="card"><h1>{title}</h1><p>Módulo preparado para a próxima etapa.</p></div>}
 
@@ -26,6 +27,7 @@ export default function App(){
   if(!user)return <AuthPage onAuth={onAuth}/>;
   return <Layout user={user} page={page} setPage={setPage} logout={logout}>
     {page==="dashboard"&&<OperationalPanelPage/>}
+    {page==="work_central"&&<WorkCentralPage/>}
     {page==="works"&&<OperationalWorksPage/>}
     {page==="technical_projects"&&<TechnicalProjectsPage/>}
     {page==="project_engineering"&&<ProjectEngineeringPage/>}
