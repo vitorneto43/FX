@@ -13,3 +13,8 @@ backend/.env
 frontend/.env
 frontend/.env.local
 .env.local
+
+# Arquivos gerados pelo TypeScript/Vite
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
