@@ -14,6 +14,7 @@ import { UsersPage } from "./pages/UsersPage";
 import type { User } from "./types";
 import { OperationalPanelPage } from "./pages/OperationalPanelPage";
 import { TechnicalProjectsPage } from "./pages/TechnicalProjectsPage";
+import { ProjectEngineeringPage } from "./pages/ProjectEngineeringPage";
 
 function Placeholder({title}:{title:string}){return <div className="card"><h1>{title}</h1><p>Módulo preparado para a próxima etapa.</p></div>}
 
@@ -27,6 +28,7 @@ export default function App(){
     {page==="dashboard"&&<OperationalPanelPage/>}
     {page==="works"&&<OperationalWorksPage/>}
     {page==="technical_projects"&&<TechnicalProjectsPage/>}
+    {page==="project_engineering"&&<ProjectEngineeringPage/>}
     {page==="planning"&&<PlanningPage/>}
     {page==="purchases"&&<PurchasesPage/>}
     {page==="receiving"&&<ReceivingSeparationPage/>}

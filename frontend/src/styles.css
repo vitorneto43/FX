@@ -44,3 +44,21 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dt{color:#6b7280;font-siz
 .parts-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
 .card-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 @media(max-width:900px){.parts-layout{grid-template-columns:1fr}}
+/* Acrescentado automaticamente ao styles.css */
+.engineering-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.engineering-tile{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+.engineering-tile:hover,.selected-engineering{border-color:#2563eb;box-shadow:0 0 0 2px #dbeafe}
+.zoom-controls{display:flex;align-items:center;gap:8px}
+.revision-selector{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.engineering-viewport{overflow:auto;max-height:720px;border:1px solid #d1d5db;border-radius:12px;background:#f8fafc;padding:12px}
+.engineering-canvas{position:relative;display:inline-block;min-width:600px;min-height:400px}
+.engineering-canvas img{display:block;max-width:none;width:auto;min-width:600px;max-height:none}
+.engineering-canvas iframe{display:block;width:900px;height:650px;border:0;background:#fff}
+.placing-hotspot{cursor:crosshair}
+.hotspot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;border:2px solid #fff;background:#dc2626;color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
+.hotspot-toolbar{display:flex;gap:10px;align-items:center;margin-top:12px}
+.revision-list,.comment-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.revision-list article,.comment-list article{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:10px}
+.revision-list article>div:first-child{display:flex;flex-direction:column;gap:3px}
+.comment-list p{margin:5px 0}
+.resolved-comment{opacity:.65;background:#f3f4f6}

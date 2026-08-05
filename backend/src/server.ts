@@ -25,8 +25,10 @@ app.use((e:unknown,_q:express.Request,res:express.Response,_n:express.NextFuncti
 app.use("/api/operations", operationsRouter);
 app.use("/api/operational-panel", operationalPanelRouter);
 app.use("/api/technical-projects", technicalProjectsRouter);
+app.use("/api/project-engineering", projectEngineeringRouter);
 const port=Number(process.env.PORT||3001);if(process.env.VERCEL!=='1')app.listen(port,()=>console.log(`FX API em http://localhost:${port}`));
 export default app;
 import { operationsRouter } from "./routes/operations.js";
 import { operationalPanelRouter } from "./routes/operationalPanel.js";
 import { technicalProjectsRouter } from "./routes/technicalProjects.js";
+import { projectEngineeringRouter } from "./routes/projectEngineering.js";
