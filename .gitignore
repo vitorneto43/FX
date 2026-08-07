@@ -61,3 +61,7 @@ frontend-backup-v12*/
 # Backups locais FX v13
 backend-backup-v13*/
 frontend-backup-v13*/
+
+# Backups locais FX v14
+backend-backup-v14*/
+frontend-backup-v14*/
