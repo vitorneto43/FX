@@ -45,3 +45,7 @@ frontend-backup-v9/
 # Backups locais FX
 backend-backup-v9*/
 frontend-backup-v9*/
+
+# Backups locais FX v10
+backend-backup-v10*/
+frontend-backup-v10*/

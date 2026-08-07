@@ -16,6 +16,7 @@ import { OperationalPanelPage } from "./pages/OperationalPanelPage";
 import { TechnicalProjectsPage } from "./pages/TechnicalProjectsPage";
 import { ProjectEngineeringPage } from "./pages/ProjectEngineeringPage";
 import { WorkCentralPage } from "./pages/WorkCentralPage";
+import { TechnicalReportPage } from "./pages/TechnicalReportPage";
 
 function Placeholder({title}:{title:string}){return <div className="card"><h1>{title}</h1><p>Módulo preparado para a próxima etapa.</p></div>}
 
@@ -28,6 +29,7 @@ export default function App(){
   return <Layout user={user} page={page} setPage={setPage} logout={logout}>
     {page==="dashboard"&&<OperationalPanelPage/>}
     {page==="work_central"&&<WorkCentralPage/>}
+    {page==="technical_report"&&<TechnicalReportPage/>}
     {page==="works"&&<OperationalWorksPage/>}
     {page==="technical_projects"&&<TechnicalProjectsPage/>}
     {page==="project_engineering"&&<ProjectEngineeringPage/>}
