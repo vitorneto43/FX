@@ -29,7 +29,7 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
      LEFT JOIN clients c ON c.id=w.client_id
      LEFT JOIN suppliers s ON s.id=p.supplier_id
      WHERE p.id=$1`,
-    [req.params.projectId]
+    [String(req.params.projectId)]
   );
   if(!project.rowCount){
     return res.status(404).json({message:"Projeto técnico não encontrado."});
@@ -43,7 +43,7 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
        LEFT JOIN users a ON a.id=r.approved_by
        WHERE r.project_id=$1
        ORDER BY r.created_at DESC`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     ),
     pool.query(
       `SELECT id,project_id,file_name,mime_type,file_size,file_data,revision,
@@ -51,13 +51,13 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
        FROM technical_project_files
        WHERE project_id=$1
        ORDER BY is_primary DESC,created_at DESC`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     ),
     pool.query(
       `SELECT * FROM technical_project_parts
        WHERE project_id=$1
        ORDER BY code NULLS LAST,created_at`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     ),
     pool.query(
       `SELECT c.*,u.name user_name,r.revision_code
@@ -66,7 +66,7 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
        LEFT JOIN technical_project_revisions r ON r.id=c.revision_id
        WHERE c.project_id=$1
        ORDER BY c.created_at DESC`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     ),
     pool.query(
       `SELECT h.*,p.code part_code,p.part_type,f.file_name,r.revision_code
@@ -76,7 +76,7 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
        LEFT JOIN technical_project_revisions r ON r.id=h.revision_id
        WHERE h.project_id=$1
        ORDER BY h.created_at`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     ),
     pool.query(
       `SELECT h.*,u.name user_name
@@ -84,7 +84,7 @@ projectEngineeringRouter.get("/:projectId", async (req,res)=>{
        LEFT JOIN users u ON u.id=h.user_id
        WHERE h.project_id=$1
        ORDER BY h.created_at DESC`,
-      [req.params.projectId]
+      [String(req.params.projectId)]
     )
   ]);
 
@@ -110,7 +110,7 @@ projectEngineeringRouter.post("/:projectId/revisions", async (req:AuthRequest,re
       (project_id,revision_code,title,description,status,created_by)
      VALUES($1,$2,$3,$4,$5,$6)
      RETURNING *`,
-    [req.params.projectId,b.revision_code,b.title||null,b.description||null,
+    [String(req.params.projectId),b.revision_code,b.title||null,b.description||null,
      b.status||"draft",req.user?.id]
   );
 
@@ -118,10 +118,10 @@ projectEngineeringRouter.post("/:projectId/revisions", async (req:AuthRequest,re
     `UPDATE technical_projects
      SET revision=$1,status=$2,updated_at=NOW()
      WHERE id=$3`,
-    [b.revision_code,b.status||"draft",req.params.projectId]
+    [b.revision_code,b.status||"draft",String(req.params.projectId)]
   );
 
-  await log(req.params.projectId,req.user?.id,"Revisão criada",b.revision_code);
+  await log(String(req.params.projectId),req.user?.id,"Revisão criada",b.revision_code);
   res.status(201).json(r.rows[0]);
 });
 
@@ -134,7 +134,7 @@ projectEngineeringRouter.put("/revisions/:revisionId/status", async (req:AuthReq
       approved_at=CASE WHEN $1='approved' THEN NOW() ELSE approved_at END
      WHERE id=$3
      RETURNING *`,
-    [b.status,req.user?.id,req.params.revisionId]
+    [b.status,req.user?.id,String(req.params.revisionId)]
   );
 
   if(!revision.rowCount){
@@ -166,10 +166,10 @@ projectEngineeringRouter.post("/:projectId/comments", async (req:AuthRequest,res
       (project_id,revision_id,user_id,comment,status)
      VALUES($1,$2,$3,$4,'open')
      RETURNING *`,
-    [req.params.projectId,b.revision_id||null,req.user?.id,b.comment]
+    [String(req.params.projectId),b.revision_id||null,req.user?.id,b.comment]
   );
 
-  await log(req.params.projectId,req.user?.id,"Comentário adicionado",b.comment);
+  await log(String(req.params.projectId),req.user?.id,"Comentário adicionado",b.comment);
   res.status(201).json(r.rows[0]);
 });
 
@@ -179,7 +179,7 @@ projectEngineeringRouter.put("/comments/:commentId/resolve", async (req:AuthRequ
       status='resolved',resolved_by=$1,resolved_at=NOW()
      WHERE id=$2
      RETURNING *`,
-    [req.user?.id,req.params.commentId]
+    [req.user?.id,String(req.params.commentId)]
   );
 
   if(!r.rowCount){
@@ -203,14 +203,14 @@ projectEngineeringRouter.post("/:projectId/hotspots", async (req:AuthRequest,res
        width_percent,height_percent,notes,created_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
      RETURNING *`,
-    [req.params.projectId,b.file_id||null,b.revision_id||null,b.part_id||null,
+    [String(req.params.projectId),b.file_id||null,b.revision_id||null,b.part_id||null,
      b.label||null,Number(b.x_percent),Number(b.y_percent),
      b.width_percent===undefined?null:Number(b.width_percent),
      b.height_percent===undefined?null:Number(b.height_percent),
      b.notes||null,req.user?.id]
   );
 
-  await log(req.params.projectId,req.user?.id,"Ponto visual criado",b.label||"");
+  await log(String(req.params.projectId),req.user?.id,"Ponto visual criado",b.label||"");
   res.status(201).json(r.rows[0]);
 });
 
@@ -220,7 +220,7 @@ projectEngineeringRouter.put("/hotspots/:hotspotId/link-part", async (req:AuthRe
      SET part_id=$1,label=COALESCE($2,label)
      WHERE id=$3
      RETURNING *`,
-    [req.body?.part_id||null,req.body?.label||null,req.params.hotspotId]
+    [req.body?.part_id||null,req.body?.label||null,String(req.params.hotspotId)]
   );
 
   if(!r.rowCount){
@@ -234,13 +234,13 @@ projectEngineeringRouter.put("/hotspots/:hotspotId/link-part", async (req:AuthRe
 projectEngineeringRouter.delete("/hotspots/:hotspotId", async (req:AuthRequest,res)=>{
   const current=await pool.query(
     "SELECT project_id,label FROM technical_project_hotspots WHERE id=$1",
-    [req.params.hotspotId]
+    [String(req.params.hotspotId)]
   );
   if(!current.rowCount){
     return res.status(404).json({message:"Ponto visual não encontrado."});
   }
 
-  await pool.query("DELETE FROM technical_project_hotspots WHERE id=$1",[req.params.hotspotId]);
+  await pool.query("DELETE FROM technical_project_hotspots WHERE id=$1",[String(req.params.hotspotId)]);
   await log(current.rows[0].project_id,req.user?.id,"Ponto visual removido",current.rows[0].label||"");
   res.status(204).send();
 });

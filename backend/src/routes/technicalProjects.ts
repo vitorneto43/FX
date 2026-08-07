@@ -32,17 +32,17 @@ technicalProjectsRouter.get("/:id",async(req,res)=>{
      JOIN works w ON w.id=p.work_id
      LEFT JOIN clients c ON c.id=w.client_id
      LEFT JOIN suppliers s ON s.id=p.supplier_id
-     WHERE p.id=$1`,[req.params.id]
+     WHERE p.id=$1`,[String(req.params.id)]
   );
   if(!project.rowCount)return res.status(404).json({message:"Projeto técnico não encontrado."});
 
   const [files,parts,hist]=await Promise.all([
-    pool.query("SELECT id,file_name,mime_type,file_size,file_data,revision,is_primary,description,created_at FROM technical_project_files WHERE project_id=$1 ORDER BY is_primary DESC,created_at DESC",[req.params.id]),
-    pool.query("SELECT * FROM technical_project_parts WHERE project_id=$1 ORDER BY code NULLS LAST,created_at",[req.params.id]),
+    pool.query("SELECT id,file_name,mime_type,file_size,file_data,revision,is_primary,description,created_at FROM technical_project_files WHERE project_id=$1 ORDER BY is_primary DESC,created_at DESC",[String(req.params.id)]),
+    pool.query("SELECT * FROM technical_project_parts WHERE project_id=$1 ORDER BY code NULLS LAST,created_at",[String(req.params.id)]),
     pool.query(`SELECT h.*,u.name user_name
                 FROM technical_project_history h
                 LEFT JOIN users u ON u.id=h.user_id
-                WHERE h.project_id=$1 ORDER BY h.created_at DESC`,[req.params.id])
+                WHERE h.project_id=$1 ORDER BY h.created_at DESC`,[String(req.params.id)])
   ]);
   res.json({project:project.rows[0],files:files.rows,parts:parts.rows,history:hist.rows});
 });
@@ -81,10 +81,10 @@ technicalProjectsRouter.put("/:id",async(req:AuthRequest,res)=>{
       updated_at=NOW()
      WHERE id=$10 RETURNING *`,
     [b.supplier_id||null,b.name||null,b.category||null,b.description||null,b.status||null,
-     b.revision||null,b.project_date||null,b.notes||null,req.user?.id,req.params.id]
+     b.revision||null,b.project_date||null,b.notes||null,req.user?.id,String(req.params.id)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Projeto técnico não encontrado."});
-  await history(req.params.id,req.user?.id,"Projeto técnico atualizado",JSON.stringify(b));
+  await history(String(req.params.id),req.user?.id,"Projeto técnico atualizado",JSON.stringify(b));
   res.json(r.rows[0]);
 });
 
@@ -97,16 +97,16 @@ technicalProjectsRouter.post("/:id/files",async(req:AuthRequest,res)=>{
     return res.status(413).json({message:"Arquivo muito grande. Limite aproximado: 4 MB."});
   }
   if(b.is_primary){
-    await pool.query("UPDATE technical_project_files SET is_primary=FALSE WHERE project_id=$1",[req.params.id]);
+    await pool.query("UPDATE technical_project_files SET is_primary=FALSE WHERE project_id=$1",[String(req.params.id)]);
   }
   const r=await pool.query(
     `INSERT INTO technical_project_files
      (project_id,file_name,mime_type,file_size,file_data,revision,is_primary,description,uploaded_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,file_name,mime_type,file_size,revision,is_primary,description,created_at`,
-    [req.params.id,b.file_name,b.mime_type,Number(b.file_size||0),b.file_data,b.revision||"R00",
+    [String(req.params.id),b.file_name,b.mime_type,Number(b.file_size||0),b.file_data,b.revision||"R00",
      Boolean(b.is_primary),b.description||null,req.user?.id]
   );
-  await history(req.params.id,req.user?.id,"Arquivo anexado",b.file_name);
+  await history(String(req.params.id),req.user?.id,"Arquivo anexado",b.file_name);
   res.status(201).json(r.rows[0]);
 });
 
@@ -121,11 +121,11 @@ technicalProjectsRouter.post("/:id/parts",async(req:AuthRequest,res)=>{
       processing,hardware,opening_direction,parking_side,notes)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
      RETURNING *`,
-    [req.params.id,b.code||null,b.environment||null,b.part_type,b.material,b.width||null,b.height||null,
+    [String(req.params.id),b.code||null,b.environment||null,b.part_type,b.material,b.width||null,b.height||null,
      b.thickness||null,b.color||null,Number(b.quantity||1),b.unit||"un",b.processing||null,
      b.hardware||null,b.opening_direction||null,b.parking_side||null,b.notes||null]
   );
-  await history(req.params.id,req.user?.id,"Peça adicionada",`${b.code||""} ${b.part_type}`.trim());
+  await history(String(req.params.id),req.user?.id,"Peça adicionada",`${b.code||""} ${b.part_type}`.trim());
   res.status(201).json(r.rows[0]);
 });
 
@@ -145,7 +145,7 @@ technicalProjectsRouter.put("/parts/:partId",async(req:AuthRequest,res)=>{
      WHERE id=$16 RETURNING *`,
     [b.code||null,b.environment||null,b.part_type||null,b.material||null,b.width||null,b.height||null,
      b.thickness||null,b.color||null,b.quantity||null,b.unit||null,b.processing||null,b.hardware||null,
-     b.opening_direction||null,b.parking_side||null,b.notes||null,req.params.partId]
+     b.opening_direction||null,b.parking_side||null,b.notes||null,String(req.params.partId)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Peça não encontrada."});
   await history(r.rows[0].project_id,req.user?.id,"Peça atualizada",r.rows[0].code||r.rows[0].part_type);
@@ -153,9 +153,9 @@ technicalProjectsRouter.put("/parts/:partId",async(req:AuthRequest,res)=>{
 });
 
 technicalProjectsRouter.delete("/parts/:partId",async(req:AuthRequest,res)=>{
-  const p=await pool.query("SELECT project_id,code,part_type FROM technical_project_parts WHERE id=$1",[req.params.partId]);
+  const p=await pool.query("SELECT project_id,code,part_type FROM technical_project_parts WHERE id=$1",[String(req.params.partId)]);
   if(!p.rowCount)return res.status(404).json({message:"Peça não encontrada."});
-  await pool.query("DELETE FROM technical_project_parts WHERE id=$1",[req.params.partId]);
+  await pool.query("DELETE FROM technical_project_parts WHERE id=$1",[String(req.params.partId)]);
   await history(p.rows[0].project_id,req.user?.id,"Peça excluída",p.rows[0].code||p.rows[0].part_type);
   res.status(204).send();
 });
@@ -170,19 +170,19 @@ technicalProjectsRouter.get("/:id/consolidation",async(req,res)=>{
      FROM technical_project_parts
      WHERE project_id=$1
      GROUP BY material,thickness,color,unit
-     ORDER BY material,thickness,color`,[req.params.id]
+     ORDER BY material,thickness,color`,[String(req.params.id)]
   );
   res.json(r.rows);
 });
 
 technicalProjectsRouter.post("/:id/generate-materials",async(req:AuthRequest,res)=>{
-  const project=await pool.query("SELECT work_id FROM technical_projects WHERE id=$1",[req.params.id]);
+  const project=await pool.query("SELECT work_id FROM technical_projects WHERE id=$1",[String(req.params.id)]);
   if(!project.rowCount)return res.status(404).json({message:"Projeto técnico não encontrado."});
 
   const parts=await pool.query(
     `SELECT * FROM technical_project_parts
      WHERE project_id=$1 AND generated_material_id IS NULL
-     ORDER BY created_at`,[req.params.id]
+     ORDER BY created_at`,[String(req.params.id)]
   );
   let generated=0;
   for(const part of parts.rows){
@@ -201,11 +201,11 @@ technicalProjectsRouter.post("/:id/generate-materials",async(req:AuthRequest,res
        RETURNING id`,
       [project.rows[0].work_id,description,part.part_type,part.color||null,
        part.width&&part.height?`${part.width} x ${part.height}`:null,
-       Number(part.quantity),`Gerado pelo projeto técnico ${req.params.id}`]
+       Number(part.quantity),`Gerado pelo projeto técnico ${String(req.params.id)}`]
     );
     await pool.query("UPDATE technical_project_parts SET generated_material_id=$1 WHERE id=$2",[m.rows[0].id,part.id]);
     generated++;
   }
-  await history(req.params.id,req.user?.id,"Materiais operacionais gerados",`${generated} item(ns)`);
+  await history(String(req.params.id),req.user?.id,"Materiais operacionais gerados",`${generated} item(ns)`);
   res.json({generated});
 });

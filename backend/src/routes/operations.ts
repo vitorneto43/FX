@@ -23,7 +23,7 @@ operationsRouter.get("/dashboard", async (_req,res)=>{
 });
 
 operationsRouter.get("/clients/:clientId/locations",async(req,res)=>{
-  const r=await pool.query("SELECT * FROM client_locations WHERE client_id=$1 ORDER BY name",[req.params.clientId]);
+  const r=await pool.query("SELECT * FROM client_locations WHERE client_id=$1 ORDER BY name",[String(req.params.clientId)]);
   res.json(r.rows);
 });
 
@@ -34,7 +34,7 @@ operationsRouter.post("/clients/:clientId/locations",async(req:AuthRequest,res)=
      (client_id,name,address,number,complement,condominium,block,apartment,neighborhood,city,state,
       postal_code,access_instructions,parking_available,allowed_hours,local_contact,condominium_restrictions)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
-    [req.params.clientId,b.name,b.address,b.number||null,b.complement||null,b.condominium||null,b.block||null,
+    [String(req.params.clientId),b.name,b.address,b.number||null,b.complement||null,b.condominium||null,b.block||null,
      b.apartment||null,b.neighborhood||null,b.city||null,b.state||null,b.postal_code||null,
      b.access_instructions||null,Boolean(b.parking_available),b.allowed_hours||null,b.local_contact||null,
      b.condominium_restrictions||null]
@@ -43,7 +43,7 @@ operationsRouter.post("/clients/:clientId/locations",async(req:AuthRequest,res)=
 });
 
 operationsRouter.get("/locations/:locationId/installations",async(req,res)=>{
-  const r=await pool.query("SELECT * FROM technical_installations WHERE location_id=$1 ORDER BY name",[req.params.locationId]);
+  const r=await pool.query("SELECT * FROM technical_installations WHERE location_id=$1 ORDER BY name",[String(req.params.locationId)]);
   res.json(r.rows);
 });
 
@@ -55,7 +55,7 @@ operationsRouter.post("/locations/:locationId/installations",async(req,res)=>{
       openings_count,leaves_count,profile_color,glass_thickness,glass_color,parking_side,opening_direction,
       approximate_height,total_width,protection_net,curtain,closing_type,roller_type,lock_model,parking_type,technical_notes)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) RETURNING *`,
-    [req.params.locationId,b.name,b.category,b.system_name||null,b.manufacturer||null,b.approximate_installation_date||null,
+    [String(req.params.locationId),b.name,b.category,b.system_name||null,b.manufacturer||null,b.approximate_installation_date||null,
      b.installer_company||null,b.openings_count||null,b.leaves_count||null,b.profile_color||null,b.glass_thickness||null,
      b.glass_color||null,b.parking_side||null,b.opening_direction||null,b.approximate_height||null,b.total_width||null,
      Boolean(b.protection_net),Boolean(b.curtain),b.closing_type||null,b.roller_type||null,b.lock_model||null,
@@ -85,15 +85,15 @@ operationsRouter.get("/works/:id",async(req,res)=>{
      LEFT JOIN clients c ON c.id=w.client_id
      LEFT JOIN client_locations l ON l.id=w.location_id
      LEFT JOIN technical_installations i ON i.id=w.installation_id
-     WHERE w.id=$1`,[req.params.id]
+     WHERE w.id=$1`,[String(req.params.id)]
   );
   if(!work.rowCount)return res.status(404).json({message:"Obra não encontrada."});
   const [scope,plan,glass,materials,history]=await Promise.all([
-    pool.query("SELECT * FROM work_sales_scope WHERE work_id=$1",[req.params.id]),
-    pool.query("SELECT * FROM technical_plans WHERE work_id=$1",[req.params.id]),
-    pool.query("SELECT * FROM glass_items WHERE work_id=$1 ORDER BY created_at",[req.params.id]),
-    pool.query("SELECT * FROM work_operational_materials WHERE work_id=$1 ORDER BY created_at",[req.params.id]),
-    pool.query("SELECT h.*,u.name user_name FROM work_history h LEFT JOIN users u ON u.id=h.user_id WHERE h.work_id=$1 ORDER BY h.created_at DESC",[req.params.id])
+    pool.query("SELECT * FROM work_sales_scope WHERE work_id=$1",[String(req.params.id)]),
+    pool.query("SELECT * FROM technical_plans WHERE work_id=$1",[String(req.params.id)]),
+    pool.query("SELECT * FROM glass_items WHERE work_id=$1 ORDER BY created_at",[String(req.params.id)]),
+    pool.query("SELECT * FROM work_operational_materials WHERE work_id=$1 ORDER BY created_at",[String(req.params.id)]),
+    pool.query("SELECT h.*,u.name user_name FROM work_history h LEFT JOIN users u ON u.id=h.user_id WHERE h.work_id=$1 ORDER BY h.created_at DESC",[String(req.params.id)])
   ]);
   res.json({work:work.rows[0],scope:scope.rows[0]||null,plan:plan.rows[0]||null,glass:glass.rows,materials:materials.rows,history:history.rows});
 });
@@ -105,10 +105,10 @@ operationsRouter.put("/works/:id/stage",async(req:AuthRequest,res)=>{
       release_status=COALESCE($2,release_status),
       has_open_pending=COALESCE($3,has_open_pending)
      WHERE id=$4 RETURNING *`,
-    [stage||null,release_status||null,typeof has_open_pending==="boolean"?has_open_pending:null,req.params.id]
+    [stage||null,release_status||null,typeof has_open_pending==="boolean"?has_open_pending:null,String(req.params.id)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Obra não encontrada."});
-  await addHistory(req.params.id,req.user?.id,"Etapa da obra atualizada",JSON.stringify(req.body));
+  await addHistory(String(req.params.id),req.user?.id,"Etapa da obra atualizada",JSON.stringify(req.body));
   res.json(r.rows[0]);
 });
 
@@ -124,10 +124,10 @@ operationsRouter.put("/works/:id/scope",async(req:AuthRequest,res)=>{
       exclusions=EXCLUDED.exclusions,payment_terms=EXCLUDED.payment_terms,informed_deadline=EXCLUDED.informed_deadline,
       proposal_version=EXCLUDED.proposal_version,seller_notes=EXCLUDED.seller_notes
      RETURNING *`,
-    [req.params.id,b.proposal_description||null,b.sold_services||null,b.mentioned_materials||null,b.special_conditions||null,
+    [String(req.params.id),b.proposal_description||null,b.sold_services||null,b.mentioned_materials||null,b.special_conditions||null,
      b.exclusions||null,b.payment_terms||null,b.informed_deadline||null,b.proposal_version||null,b.seller_notes||null]
   );
-  await addHistory(req.params.id,req.user?.id,"Escopo vendido atualizado");
+  await addHistory(String(req.params.id),req.user?.id,"Escopo vendido atualizado");
   res.json(r.rows[0]);
 });
 
@@ -148,12 +148,12 @@ operationsRouter.put("/works/:id/plan",async(req:AuthRequest,res)=>{
       review_status=EXCLUDED.review_status,review_notes=EXCLUDED.review_notes,updated_by=EXCLUDED.updated_by,
       updated_at=NOW()
      RETURNING *`,
-    [req.params.id,b.environment||null,b.system_name||null,b.color||null,b.leaves_count||null,b.height||null,
+    [String(req.params.id),b.environment||null,b.system_name||null,b.color||null,b.leaves_count||null,b.height||null,
      b.total_width||null,b.openings_count||null,b.parking_side||null,b.opening_direction||null,
      JSON.stringify(b.current_condition||{}),JSON.stringify(b.work_needs||{}),JSON.stringify(b.execution_safety||{}),
      JSON.stringify(b.service_specific||{}),b.technical_summary||null,b.review_status||"draft",b.review_notes||null,req.user?.id]
   );
-  await addHistory(req.params.id,req.user?.id,"Planejamento técnico atualizado",b.review_status||"draft");
+  await addHistory(String(req.params.id),req.user?.id,"Planejamento técnico atualizado",b.review_status||"draft");
   res.json(r.rows[0]);
 });
 
@@ -164,12 +164,12 @@ operationsRouter.post("/works/:id/glass",async(req:AuthRequest,res)=>{
      (work_id,environment,identification,glass_type,thickness,color,width,height,quantity,processing,drawing_notes,
       drilling,cutout,side,tempered,polished,supplier_id,request_date,order_number,expected_date,received,checked,divergence,checked_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING *`,
-    [req.params.id,b.environment||null,b.identification||null,b.glass_type||null,b.thickness||null,b.color||null,
+    [String(req.params.id),b.environment||null,b.identification||null,b.glass_type||null,b.thickness||null,b.color||null,
      b.width||null,b.height||null,Number(b.quantity||1),b.processing||null,b.drawing_notes||null,b.drilling||null,
      b.cutout||null,b.side||null,b.tempered!==false,Boolean(b.polished),b.supplier_id||null,b.request_date||null,
      b.order_number||null,b.expected_date||null,Boolean(b.received),Boolean(b.checked),b.divergence||null,b.checked_by||null]
   );
-  await addHistory(req.params.id,req.user?.id,"Vidro adicionado",b.identification||"");
+  await addHistory(String(req.params.id),req.user?.id,"Vidro adicionado",b.identification||"");
   res.status(201).json(r.rows[0]);
 });
 
@@ -179,18 +179,18 @@ operationsRouter.post("/works/:id/materials",async(req:AuthRequest,res)=>{
     `INSERT INTO work_operational_materials
      (work_id,product_id,free_text_name,category,model,system_name,color,measurement,required_quantity,origin,status,responsible_name,notes)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
-    [req.params.id,b.product_id||null,b.free_text_name||null,b.category||null,b.model||null,b.system_name||null,
+    [String(req.params.id),b.product_id||null,b.free_text_name||null,b.category||null,b.model||null,b.system_name||null,
      b.color||null,b.measurement||null,Number(b.required_quantity||0),b.origin||"buy",b.status||"to_define",
      b.responsible_name||null,b.notes||null]
   );
-  await addHistory(req.params.id,req.user?.id,"Material adicionado",b.free_text_name||b.product_id||"");
+  await addHistory(String(req.params.id),req.user?.id,"Material adicionado",b.free_text_name||b.product_id||"");
   res.status(201).json(r.rows[0]);
 });
 
 operationsRouter.put("/materials/:id/status",async(req:AuthRequest,res)=>{
   const r=await pool.query(
     "UPDATE work_operational_materials SET status=$1 WHERE id=$2 RETURNING *",
-    [req.body?.status,req.params.id]
+    [req.body?.status,String(req.params.id)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Material não encontrado."});
   await addHistory(r.rows[0].work_id,req.user?.id,"Status do material atualizado",req.body?.status);
@@ -261,7 +261,7 @@ operationsRouter.get("/receiving-separation",async(_req,res)=>{
 
 operationsRouter.put("/separation/:materialId",async(req:AuthRequest,res)=>{
   const b=req.body??{};
-  const material=await pool.query("SELECT work_id FROM work_operational_materials WHERE id=$1",[req.params.materialId]);
+  const material=await pool.query("SELECT work_id FROM work_operational_materials WHERE id=$1",[String(req.params.materialId)]);
   if(!material.rowCount)return res.status(404).json({message:"Material não encontrado."});
   const r=await pool.query(
     `INSERT INTO separation_checks(work_id,material_id,checked,separated,loaded,notes)
@@ -270,7 +270,7 @@ operationsRouter.put("/separation/:materialId",async(req:AuthRequest,res)=>{
       checked=EXCLUDED.checked,separated=EXCLUDED.separated,loaded=EXCLUDED.loaded,
       notes=EXCLUDED.notes,updated_at=NOW()
      RETURNING *`,
-    [material.rows[0].work_id,req.params.materialId,Boolean(b.checked),Boolean(b.separated),Boolean(b.loaded),b.notes||null]
+    [material.rows[0].work_id,String(req.params.materialId),Boolean(b.checked),Boolean(b.separated),Boolean(b.loaded),b.notes||null]
   );
   await addHistory(material.rows[0].work_id,req.user?.id,"Conferência/separação atualizada",JSON.stringify(b));
   res.json(r.rows[0]);

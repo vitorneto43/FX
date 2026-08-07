@@ -37,3 +37,11 @@ frontend-backup-v7/
 # Backups V8
 backend-backup-v8/
 frontend-backup-v8/
+
+# Backups V9
+backend-backup-v9/
+frontend-backup-v9/
+
+# Backups locais FX
+backend-backup-v9*/
+frontend-backup-v9*/
