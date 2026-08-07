@@ -21,6 +21,7 @@ import { WorkStockPage } from "./pages/WorkStockPage";
 import { WorkPurchasesPage } from "./pages/WorkPurchasesPage";
 import { WorkSchedulePage } from "./pages/WorkSchedulePage";
 import { OperationalIndicatorsPage } from "./pages/OperationalIndicatorsPage";
+import { WorkFinancePage } from "./pages/WorkFinancePage";
 
 function Placeholder({title}:{title:string}){return <div className="card"><h1>{title}</h1><p>Módulo preparado para a próxima etapa.</p></div>}
 
@@ -38,6 +39,7 @@ export default function App(){
     {page==="work_purchases"&&<WorkPurchasesPage/>}
     {page==="work_schedule"&&<WorkSchedulePage/>}
     {page==="operational_indicators"&&<OperationalIndicatorsPage/>}
+    {page==="work_finance"&&<WorkFinancePage/>}
     {page==="works"&&<OperationalWorksPage/>}
     {page==="technical_projects"&&<TechnicalProjectsPage/>}
     {page==="project_engineering"&&<ProjectEngineeringPage/>}
