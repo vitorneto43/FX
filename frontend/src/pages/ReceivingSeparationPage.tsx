@@ -1,6 +1,6 @@
 import { useEffect,useState } from "react";
 import { api } from "../api";
-import { Card,ErrorBox,PageHeader } from "../components/Common";
+import { Card,ErrorBox,PageHeader ,label as tr} from "../components/Common";
 
 export function ReceivingSeparationPage(){
   const[data,setData]=useState<{purchases:any[];separation:any[]}>({purchases:[],separation:[]});const[error,setError]=useState("");
@@ -21,7 +21,7 @@ export function ReceivingSeparationPage(){
       <tbody>{data.purchases.map(p=><tr key={p.id}><td>{p.request_number||"—"}</td><td>{p.work_number}</td><td>{p.description}</td><td>{p.quantity}</td><td>{p.result||p.purchase_status}</td><td>{p.divergence_description||"—"}</td></tr>)}</tbody>
     </table></div></Card>
     <Card><h2>Separação por obra</h2><div className="table-wrap"><table><thead><tr><th>Obra</th><th>Material</th><th>Necessário</th><th>Situação</th><th>Conferido</th><th>Separado</th><th>Carregado</th></tr></thead>
-      <tbody>{data.separation.map(m=><tr key={m.id}><td>{m.work_number}</td><td>{m.free_text_name}</td><td>{m.required_quantity}</td><td>{m.status}</td>
+      <tbody>{data.separation.map(m=><tr key={m.id}><td>{m.work_number}</td><td>{m.free_text_name}</td><td>{m.required_quantity}</td><td>{tr(m.status)}</td>
         <td><input type="checkbox" checked={Boolean(m.checked)} onChange={()=>toggle(m,"checked")}/></td>
         <td><input type="checkbox" checked={Boolean(m.separated)} onChange={()=>toggle(m,"separated")}/></td>
         <td><input type="checkbox" checked={Boolean(m.loaded)} onChange={()=>toggle(m,"loaded")}/></td></tr>)}</tbody>

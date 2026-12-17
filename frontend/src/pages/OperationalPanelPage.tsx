@@ -1,6 +1,6 @@
 import { FormEvent,useEffect,useMemo,useState } from "react";
 import { api } from "../api";
-import { Card,ErrorBox,PageHeader } from "../components/Common";
+import { Card,ErrorBox,PageHeader ,label as tr} from "../components/Common";
 
 type Task={
   id:string;work_id:string;work_number?:string;work_name:string;client_name?:string;
@@ -115,10 +115,10 @@ export function OperationalPanelPage(){
     <Card><h2>Pendências prioritárias</h2><div className="table-wrap"><table>
       <thead><tr><th>Prioridade</th><th>Obra</th><th>Cliente</th><th>Pendência</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead>
       <tbody>{shownTasks.map(t=><tr key={t.id}>
-        <td>{t.priority}</td><td>{t.work_number||t.work_name}</td><td>{t.client_name||"—"}</td>
+        <td>{tr(t.priority)}</td><td>{t.work_number||t.work_name}</td><td>{t.client_name||"—"}</td>
         <td><strong>{t.title}</strong>{t.source==="automatic"&&<small> automática</small>}</td>
         <td>{t.responsible_name||"—"}</td><td>{t.due_date?new Date(t.due_date).toLocaleDateString("pt-BR"):"—"}</td>
-        <td>{t.status}</td><td>{t.status!=="resolved"&&<button onClick={()=>updateTask(t.id,"resolved")}>Resolver</button>}</td>
+        <td>{tr(t.status)}</td><td>{t.status!=="resolved"&&<button onClick={()=>updateTask(t.id,"resolved")}>Resolver</button>}</td>
       </tr>)}</tbody>
     </table></div></Card>
 
@@ -136,7 +136,7 @@ export function OperationalPanelPage(){
       <thead><tr><th>Data</th><th>Obra</th><th>Cliente</th><th>Etapa</th><th>Responsável</th><th>Pendências</th></tr></thead>
       <tbody>{data?.upcoming.map(w=><tr key={w.id}>
         <td>{new Date(w.scheduled_date||w.planned_date!).toLocaleDateString("pt-BR")}</td>
-        <td>{w.work_number}</td><td>{w.client_name||"—"}</td><td>{w.operational_stage}</td>
+        <td>{w.work_number}</td><td>{w.client_name||"—"}</td><td>{tr(w.operational_stage)}</td>
         <td>{w.responsible_name||"—"}</td><td>{w.open_tasks}</td>
       </tr>)}</tbody>
     </table></div></Card>

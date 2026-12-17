@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { Card, money, PageHeader } from "../components/Common";
+import { Card, money, PageHeader ,label as tr} from "../components/Common";
 
 type Dashboard = {
   products:number; stock_value:string; low_stock:number; active_works:number;
@@ -27,7 +27,7 @@ export function DashboardPage() {
         <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th></tr></thead>
         <tbody>{data.recent_movements.map((m,i)=><tr key={i}>
           <td>{new Date(m.created_at).toLocaleString("pt-BR")}</td><td>{m.product_name}</td>
-          <td>{m.type}</td><td>{m.quantity} {m.unit}</td>
+          <td>{tr(m.type)}</td><td>{m.quantity} {m.unit}</td>
         </tr>)}</tbody>
       </table></div>
     </Card>
