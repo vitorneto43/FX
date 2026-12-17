@@ -1,6 +1,6 @@
 import { FormEvent,useEffect,useState } from "react";
 import { api } from "../api";
-import { Card,ErrorBox,PageHeader } from "../components/Common";
+import { Card,ErrorBox,PageHeader ,label as tr} from "../components/Common";
 
 type Work={id:string;work_number:string;name:string;client_name?:string;service_type?:string;operational_stage:string;planned_date?:string;scheduled_date?:string;responsible_name?:string;pending_materials:number;glass_to_order:number};
 type Detail={work:any;scope:any;plan:any;glass:any[];materials:any[];history:any[]};
@@ -48,7 +48,7 @@ export function OperationalWorksPage(){
         <select name="status"><option value="to_define">A definir</option><option value="requested">Solicitado</option><option value="purchased">Comprado</option><option value="awaiting_delivery">Aguardando entrega</option><option value="received">Recebido</option><option value="checked">Conferido</option><option value="separated">Separado</option><option value="loaded">Carregado</option><option value="used">Utilizado</option><option value="returned">Devolvido</option><option value="divergence">Com divergência</option></select>
         <input name="responsible_name" placeholder="Responsável"/><button>Adicionar material</button>
       </form><div className="table-wrap"><table><thead><tr><th>Material</th><th>Categoria</th><th>Qtde</th><th>Origem</th><th>Status</th><th>Responsável</th></tr></thead>
-        <tbody>{detail.materials.map(m=><tr key={m.id}><td>{m.free_text_name}</td><td>{m.category||"—"}</td><td>{m.required_quantity}</td><td>{m.origin}</td><td>{m.status}</td><td>{m.responsible_name||"—"}</td></tr>)}</tbody>
+        <tbody>{detail.materials.map(m=><tr key={m.id}><td>{m.free_text_name}</td><td>{m.category||"—"}</td><td>{m.required_quantity}</td><td>{tr(m.origin)}</td><td>{tr(m.status)}</td><td>{m.responsible_name||"—"}</td></tr>)}</tbody>
       </table></div></Card>
       <Card><h2>Vidros</h2><form className="form-grid" onSubmit={addGlass}>
         <input name="environment" placeholder="Ambiente"/><input name="identification" placeholder="Identificação"/>

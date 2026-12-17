@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
-import { Card, ErrorBox, PageHeader } from "../components/Common";
+import { Card, ErrorBox, PageHeader ,label as tr} from "../components/Common";
 import type { Product } from "../types";
 
 type Movement={id:string;created_at:string;product_name:string;unit:string;type:string;quantity:string;unit_cost:string;note?:string;user_name?:string;work_name?:string};
@@ -31,7 +31,7 @@ export function StockPage(){
     </form>{error&&<ErrorBox message={error}/>}</Card>
     <Card><div className="table-wrap"><table>
       <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Obra</th><th>Responsável</th><th>Observação</th></tr></thead>
-      <tbody>{movements.map(m=><tr key={m.id}><td>{new Date(m.created_at).toLocaleString("pt-BR")}</td><td>{m.product_name}</td><td>{m.type}</td><td>{m.quantity} {m.unit}</td><td>{m.work_name||"—"}</td><td>{m.user_name||"—"}</td><td>{m.note||"—"}</td></tr>)}</tbody>
+      <tbody>{movements.map(m=><tr key={m.id}><td>{new Date(m.created_at).toLocaleString("pt-BR")}</td><td>{m.product_name}</td><td>{tr(m.type)}</td><td>{m.quantity} {m.unit}</td><td>{m.work_name||"—"}</td><td>{m.user_name||"—"}</td><td>{m.note||"—"}</td></tr>)}</tbody>
     </table></div></Card>
   </>;
 }

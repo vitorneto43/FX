@@ -1,6 +1,6 @@
 import { FormEvent,useEffect,useMemo,useRef,useState } from "react";
 import { api } from "../api";
-import { Card,ErrorBox,PageHeader } from "../components/Common";
+import { Card,ErrorBox,PageHeader ,label as tr} from "../components/Common";
 
 type Summary={
   id:string;name:string;work_number?:string;work_name:string;client_name?:string;
@@ -186,7 +186,7 @@ export function ProjectEngineeringPage(){
         <label>Revisão visualizada</label>
         <select value={selectedRevision} onChange={e=>setSelectedRevision(e.target.value)}>
           <option value="">Arquivo principal</option>
-          {detail.revisions.map(r=><option value={r.id} key={r.id}>{r.revision_code} — {r.status}</option>)}
+          {detail.revisions.map(r=><option value={r.id} key={r.id}>{r.revision_code} — {tr(r.status)}</option>)}
         </select>
       </div>
 
@@ -240,7 +240,7 @@ export function ProjectEngineeringPage(){
             <div>
               <strong>{r.revision_code}</strong>
               <span>{r.title||"Sem título"}</span>
-              <small>{r.status} • {new Date(r.created_at).toLocaleString("pt-BR")}</small>
+              <small>{tr(r.status)} • {new Date(r.created_at).toLocaleString("pt-BR")}</small>
             </div>
             <div>
               {r.status!=="approved"&&<button onClick={()=>setRevisionStatus(r.id,"approved")}>Aprovar</button>}
@@ -277,7 +277,7 @@ export function ProjectEngineeringPage(){
             <td>{p.material}</td>
             <td>{p.width||"—"} × {p.height||"—"}</td>
             <td>{p.quantity} {p.unit}</td>
-            <td>{p.source}</td>
+            <td>{tr(p.source)}</td>
           </tr>)}</tbody>
         </table></div>
       </Card>

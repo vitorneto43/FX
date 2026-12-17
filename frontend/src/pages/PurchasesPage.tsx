@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
-import { Card, ErrorBox, money, PageHeader } from "../components/Common";
+import { Card, ErrorBox, money, PageHeader ,label as tr} from "../components/Common";
 import type { Product, Purchase, Supplier } from "../types";
 
 type DraftItem={product_id:string;quantity:number;unit_cost:number};
@@ -24,7 +24,7 @@ export function PurchasesPage(){
     <h3>Itens atuais</h3>{items.map((x,i)=><div className="draft-item" key={i}><span>{products.find(p=>p.id===x.product_id)?.name}</span><span>{x.quantity} × {money.format(x.unit_cost)}</span><button onClick={()=>setItems(v=>v.filter((_,idx)=>idx!==i))}>Remover</button></div>)}
     </Card>
     <Card><div className="table-wrap"><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Documento</th><th>Total</th><th>Situação</th><th></th></tr></thead>
-      <tbody>{purchases.map(p=><tr key={p.id}><td>{new Date(p.purchase_date+"T12:00:00").toLocaleDateString("pt-BR")}</td><td>{p.supplier_name||"—"}</td><td>{p.invoice_number||"—"}</td><td>{money.format(Number(p.total))}</td><td>{p.status}</td><td>{p.status==="draft"&&<button onClick={()=>post(p.id)}>Lançar no estoque</button>}</td></tr>)}</tbody>
+      <tbody>{purchases.map(p=><tr key={p.id}><td>{new Date(p.purchase_date+"T12:00:00").toLocaleDateString("pt-BR")}</td><td>{p.supplier_name||"—"}</td><td>{p.invoice_number||"—"}</td><td>{money.format(Number(p.total))}</td><td>{tr(p.status)}</td><td>{p.status==="draft"&&<button onClick={()=>post(p.id)}>Lançar no estoque</button>}</td></tr>)}</tbody>
     </table></div></Card>
   </>;
 }

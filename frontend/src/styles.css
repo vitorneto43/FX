@@ -125,3 +125,75 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dt{color:#6b7280;font-siz
 .v15-detail{grid-template-columns:1fr 1fr}.v15-detail-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.v15-detail-kpis>div{background:#f8fafc;border-radius:8px;padding:10px;display:grid;gap:3px}.v15-detail-kpis span{font-size:11px;color:#667085}.v15-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.v15-form label{display:grid;gap:5px;font-size:13px;font-weight:600}.v15-form .wide{grid-column:1/-1}.v15-form textarea{min-height:70px;resize:vertical}.v15-form button{justify-self:start;padding:10px 15px}
 @media(max-width:1100px){.v15-kpis{grid-template-columns:repeat(3,1fr)}.v15-grid,.v15-detail{grid-template-columns:1fr}}
 @media(max-width:760px){.v15-toolbar{flex-direction:column;align-items:stretch}.v15-kpis{grid-template-columns:repeat(2,1fr)}.v15-works>button{grid-template-columns:1fr 1fr}.v15-detail-kpis{grid-template-columns:repeat(2,1fr)}.v15-form{grid-template-columns:1fr}.v15-form .wide{grid-column:auto}.v15-overdue article,.v15-entries article,.v15-purchases article{grid-template-columns:1fr auto}}
+
+/* ================================================================
+   FX — Nova navegação e tela inicial (mais simples e intuitiva)
+   ================================================================ */
+:root{--fx-primary:#1d4ed8;--fx-primary-soft:#dbeafe;--fx-bg:#f4f6fa;--fx-text:#0f172a;--fx-muted:#64748b;--fx-border:#e2e8f0;--fx-side:#0f172a;color:var(--fx-text);background:var(--fx-bg)}
+body{font-size:15px;line-height:1.45}
+.app-shell{grid-template-columns:264px 1fr}
+.topbar,.backdrop{display:none}
+.sidebar{background:var(--fx-side);padding:20px 14px;overflow-y:auto;gap:0}
+.brand{font-size:30px;margin:0 10px 16px}
+.user-box{display:flex;align-items:center;gap:10px;background:#1e293b}
+.user-box strong{display:block;font-size:14px}
+.avatar{width:36px;height:36px;flex:none;border-radius:999px;background:var(--fx-primary);display:grid;place-items:center;font-weight:800}
+nav{display:flex;flex-direction:column;gap:2px}
+.nav-group-title{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#e2e8f0;padding:11px 12px;border-radius:10px;font-weight:700;text-align:left}
+.nav-group-title:hover{background:#1e293b}
+.nav-group-title.has-active{color:#fff}
+.nav-group-title span{flex:1}
+.chev{font-style:normal;transition:transform .15s;transform:rotate(90deg);opacity:.6}.chev.up{transform:rotate(-90deg)}
+.nav-items{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 30px;border-left:1px solid #334155;padding-left:8px}
+.nav{padding:9px 12px;font-size:14px;color:#cbd5e1}
+.nav.active{background:var(--fx-primary);color:#fff;font-weight:700}
+.logout{margin-top:16px}
+.main{padding:24px 32px 48px;max-width:1500px}
+.breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--fx-muted);font-size:13px;margin-bottom:6px}
+.breadcrumb button{border:0;background:none;color:var(--fx-primary);padding:0;font-size:13px}
+.breadcrumb strong{color:var(--fx-text)}
+.screen-hint{flex-basis:100%;margin:4px 0 14px;padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:10px;font-size:14px}
+.page-header h1{font-size:26px}
+/* botões e campos mais fáceis de tocar */
+button{min-height:40px}
+input,select,textarea{min-height:42px;font-size:15px}
+form button,td button,.v11-actions button,.v12-actions button{background:var(--fx-primary)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+table{font-size:14px}tbody tr:hover{background:#f8fafc}
+/* Tela inicial */
+.home-header h1{margin:0;font-size:28px}
+.home-header p{margin:6px 0 22px;color:var(--fx-muted);font-size:16px}
+.section-title{font-size:17px;margin:4px 0 12px}
+.alert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:26px}
+.alert-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--fx-border);border-left:6px solid var(--fx-primary);border-radius:14px;padding:16px;color:var(--fx-text)}
+.alert-card strong{font-size:32px;line-height:1}
+.alert-card em{font-style:normal;color:var(--fx-primary);font-weight:700;font-size:14px;margin-top:6px}
+.alert-card:hover{box-shadow:0 6px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+.alert-card.tone-danger{border-left-color:#dc2626}.alert-card.tone-danger strong{color:#b91c1c}
+.alert-card.tone-warn{border-left-color:#f59e0b}.alert-card.tone-warn strong{color:#b45309}
+.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:26px}
+.shortcut{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--fx-border);border-radius:14px;padding:18px;color:var(--fx-text)}
+.shortcut strong{font-size:16px}.shortcut span{color:var(--fx-muted);font-size:14px}
+.shortcut:hover{border-color:var(--fx-primary);box-shadow:0 0 0 3px var(--fx-primary-soft)}
+.link{border:0;background:none;color:var(--fx-primary);font-weight:700}
+.upcoming-list{display:flex;flex-direction:column;gap:8px}
+.upcoming-item{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--fx-border);border-radius:12px;padding:10px 12px;color:var(--fx-text)}
+.upcoming-item>div:nth-child(2){flex:1;display:flex;flex-direction:column}
+.upcoming-item small{color:var(--fx-muted)}
+.date-chip{min-width:64px;text-align:center;background:var(--fx-primary-soft);color:var(--fx-primary);font-weight:800;border-radius:10px;padding:8px 6px;font-size:13px}
+/* Celular e tablet: menu vira gaveta lateral */
+@media(max-width:900px){
+  .app-shell{display:block}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--fx-side);color:#fff;padding:8px 12px}
+  .menu-toggle{border:0;background:#1e293b;color:#fff;border-radius:10px;width:44px;height:44px;font-size:20px}
+  .brand.small{font-size:20px;margin:0;letter-spacing:3px}
+  .topbar-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(300px,85vw);height:100vh;z-index:60;transform:translateX(-100%);transition:transform .2s;display:flex}
+  .sidebar nav{display:flex;overflow:visible}
+  .sidebar .user-box{display:flex}
+  .menu-open .sidebar{transform:none}
+  .menu-open .backdrop{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50}
+  .main{padding:14px 14px 40px}
+  .nav{white-space:normal}
+}

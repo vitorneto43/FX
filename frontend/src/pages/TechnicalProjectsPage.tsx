@@ -1,6 +1,6 @@
 import { FormEvent,useEffect,useMemo,useState } from "react";
 import { api } from "../api";
-import { Card,ErrorBox,PageHeader } from "../components/Common";
+import { Card,ErrorBox,PageHeader ,label as tr} from "../components/Common";
 
 type Work={id:string;work_number?:string;name:string;client_name?:string};
 type Supplier={id:string;name:string};
@@ -108,7 +108,7 @@ export function TechnicalProjectsPage(){
     <Card><h2>Projetos cadastrados</h2><div className="project-grid">
       {projects.map(p=><button key={p.id} className={`project-tile ${selected===p.id?"selected-project":""}`} onClick={()=>setSelected(p.id)}>
         <strong>{p.name}</strong><span>{p.work_number||p.work_name}</span><small>{p.client_name||"—"}</small>
-        <small>{p.category} • {p.revision} • {p.status}</small>
+        <small>{tr(p.category)} • {p.revision} • {tr(p.status)}</small>
         <small>{p.file_count} arquivo(s) • {p.part_count} peça(s) • {p.total_area_m2} m²</small>
       </button>)}
     </div></Card>
