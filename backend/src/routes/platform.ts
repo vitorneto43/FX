@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { adminPool } from "../lib/db.js";
+import { stripeEnabled } from "../lib/stripe.js";
 import { authForAccount, platformOnly } from "../middleware/auth.js";
 
 /** Painel do dono do FX: vidraçarias, planos e preços. Não mostra dados internos de nenhuma. */
@@ -17,7 +18,7 @@ platformRouter.get("/", async (_req, res) => {
        FROM companies c ORDER BY c.created_at DESC`),
     adminPool.query("SELECT * FROM saas_plans ORDER BY position,name")
   ]);
-  res.json({ companies: companies.rows, plans: plans.rows, payments_enabled: Boolean(process.env.STRIPE_SECRET_KEY) });
+  res.json({ companies: companies.rows, plans: plans.rows, payments_enabled: stripeEnabled() });
 });
 
 platformRouter.patch("/companies/:id", async (req, res) => {

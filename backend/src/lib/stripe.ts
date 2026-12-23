@@ -1,14 +1,29 @@
 import { adminPool } from "./db.js";
 import type { Company } from "./companies.js";
 
-export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
+/**
+ * Lê a chave da Stripe. O nome certo é STRIPE_SECRET_KEY, mas aceita outra
+ * variável com "stripe" no nome, e ignora espaços e aspas colados sem querer.
+ */
+function readKey() {
+  const names = Object.keys(process.env).filter(n => /stripe/i.test(n));
+  names.sort((a, b) => Number(b === "STRIPE_SECRET_KEY") - Number(a === "STRIPE_SECRET_KEY") || a.localeCompare(b));
+  const values = names.map(n => (process.env[n] ?? "").trim().replace(/^["']|["']$/g, "").trim()).filter(Boolean);
+  return { key: values.find(v => /^(sk|rk)_(live|test)_\w+$/.test(v)), filled: values.length > 0 };
+}
+export const stripeEnabled = () => Boolean(readKey().key);
+/** Situação da chave, sem mostrar nada dela: ligada, ausente ou de tipo que não cobra (pk_, mk_...). */
+export function stripeStatus() {
+  const { key, filled } = readKey();
+  return key ? "ligada" : filled ? "chave_do_tipo_errado" : "ausente";
+}
 
 /** Chamada direta à API da Stripe, sem biblioteca extra. */
 export async function stripe(method: "GET" | "POST", path: string, body: Record<string, string> = {}, idempotencyKey?: string) {
   const res = await fetch(`https://api.stripe.com/v1${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      Authorization: `Bearer ${readKey().key}`,
       "Stripe-Version": "2024-06-20",
       ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {})
