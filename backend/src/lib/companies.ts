@@ -54,3 +54,10 @@ export async function limitReached(companyId: string, kind: "users" | "projects"
     ? `O plano ${p.name} permite ${max} usuários ativos. Mude de plano ou desative alguém.`
     : `O plano ${p.name} permite ${max} projetos em aberto. Finalize um projeto ou mude de plano.`;
 }
+
+/** Endereços oficiais do FX, aceitos além dos que estiverem em CORS_ORIGIN. */
+export const SITE_URL = "https://fxvidracarias.com";
+export function allowedOrigins() {
+  const extra = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+  return { list: [SITE_URL, "https://www.fxvidracarias.com", ...extra], open: !extra.length };
+}

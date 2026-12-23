@@ -25,6 +25,7 @@ import { workPurchasesRouter } from "./routes/workPurchases.js";
 import { workScheduleRouter } from "./routes/workSchedule.js";
 import { operationalIndicatorsRouter } from "./routes/operationalIndicators.js";
 import { workFinanceRouter } from "./routes/workFinance.js";
+import {allowedOrigins} from './lib/companies.js';
 import {adminPool} from './lib/db.js';
 import {databaseReady} from './lib/migrate.js';
 import {billingRouter,plansRouter} from './routes/billing.js';
@@ -32,7 +33,7 @@ import {platformRouter} from './routes/platform.js';
 
 if(!process.env.JWT_SECRET)throw new Error('JWT_SECRET não configurado.');
 const app=express();
-app.use(cors({origin:(origin,cb)=>{const a=(process.env.CORS_ORIGIN||'').split(',').map(x=>x.trim()).filter(Boolean);if(!origin||!a.length||a.includes(origin))return cb(null,true);cb(new Error('Origem não autorizada.'));}}));
+app.use(cors({origin:(origin,cb)=>{const a=allowedOrigins();if(!origin||a.open||a.list.includes(origin))return cb(null,true);cb(new Error('Origem não autorizada.'));}}));
 app.use(express.json({limit:'12mb'}));
 app.get('/',(_q,res)=>res.json({name:'FX API',status:'online'}));
 

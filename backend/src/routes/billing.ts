@@ -1,6 +1,6 @@
 import { Router, type Request } from "express";
 import { adminPool } from "../lib/db.js";
-import { publicCompany, usage, type Company } from "../lib/companies.js";
+import { allowedOrigins, publicCompany, SITE_URL, usage, type Company } from "../lib/companies.js";
 import { stripe, stripeEnabled, syncCompany } from "../lib/stripe.js";
 import { authForAccount, requireRole, type AuthRequest } from "../middleware/auth.js";
 
@@ -16,10 +16,9 @@ export const billingRouter = Router();
 billingRouter.use(authForAccount, requireRole("admin"));
 
 function appUrl(req: Request) {
-  const allowed = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
   const origin = String(req.headers.origin || "");
-  if (origin && allowed.includes(origin)) return origin;
-  return (process.env.APP_URL || allowed[0] || origin).replace(/\/$/, "");
+  if (origin && allowedOrigins().list.includes(origin)) return origin;
+  return (process.env.APP_URL || SITE_URL).replace(/\/$/, "");
 }
 
 async function overview(c: Company) {
