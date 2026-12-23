@@ -28,7 +28,7 @@ Sistema web completo de controle de estoque, obras, compras, fornecedores e cust
 - Toda tabela tem `tenant_id` e regras RLS no PostgreSQL (15 ou mais novo). As rotas usam `pool`, que trabalha com o papel `fx_app` e só enxerga a vidraçaria de quem está logado. `adminPool` vê tudo: use só em login, cobrança e plataforma.
 - A mudança do banco (`backend/src/lib/migrate.ts`) roda sozinha uma vez, depois dos arquivos de `backend/sql`. O que já existia vira a primeira vidraçaria.
 - Tabela nova precisa de `tenant_id`, política RLS e permissão para `fx_app`, como em `migrate.ts`.
-- Planos, preços e limites são editados na tela Todas as vidraçarias (`PLATFORM_ADMIN_EMAILS`). O pagamento usa `STRIPE_SECRET_KEY` e não precisa de webhook.
+- Planos, preços e limites são editados na tela Todas as vidraçarias (`PLATFORM_ADMIN_EMAILS`). `PLATFORM_ADMIN_EMAILS` e `STRIPE_SECRET_KEY` ficam no projeto do domínio (frontend): `frontend/api/stripe.js` recebe os pedidos assinados do servidor e fala com a Stripe. Não precisa de webhook. `/health` mostra a situação da chave.
 
 ## Requisitos
 

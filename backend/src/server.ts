@@ -26,7 +26,7 @@ import { workScheduleRouter } from "./routes/workSchedule.js";
 import { operationalIndicatorsRouter } from "./routes/operationalIndicators.js";
 import { workFinanceRouter } from "./routes/workFinance.js";
 import {allowedOrigins} from './lib/companies.js';
-import {stripeStatus} from './lib/stripe.js';
+import {paymentPublicKey,stripeStatus} from './lib/stripe.js';
 import {adminPool} from './lib/db.js';
 import {databaseReady} from './lib/migrate.js';
 import {billingRouter,plansRouter} from './routes/billing.js';
@@ -41,7 +41,8 @@ app.get('/',(_q,res)=>res.json({name:'FX API',status:'online'}));
 // Atualiza o banco antes de atender. Sem a separação entre vidraçarias, nada é servido.
 app.use((_q,res,next)=>{databaseReady().then(()=>next(),e=>{console.error('Migração',e);res.status(503).json({message:'O sistema está sendo atualizado. Tente de novo em instantes.',code:e?.code,step:'migration'});});});
 
-app.get('/health',async(_q,res)=>{await adminPool.query('SELECT 1');res.json({ok:true,service:'FX API',version:'3.1',pagamento:stripeStatus()});});
+app.get('/health',async(_q,res)=>{await adminPool.query('SELECT 1');res.json({ok:true,service:'FX API',version:'3.1',pagamento:await stripeStatus()});});
+app.get('/api/payment-key',(_q,res)=>res.json({key:paymentPublicKey()}));
 app.use('/api/plans',plansRouter);
 app.use('/api/billing',billingRouter);
 app.use('/api/platform',platformRouter);

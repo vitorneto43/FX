@@ -26,7 +26,7 @@ async function overview(c: Company) {
   const current = (await adminPool.query(`SELECT ${PLAN_COLUMNS} FROM saas_plans WHERE id=$1`, [c.plan_id])).rows[0];
   return {
     company: publicCompany(c), plan: current, plans, usage: used,
-    payments_enabled: stripeEnabled(), has_subscription: Boolean(c.stripe_subscription_id) && c.status !== "canceled"
+    payments_enabled: await stripeEnabled(), has_subscription: Boolean(c.stripe_subscription_id) && c.status !== "canceled"
   };
 }
 
@@ -41,7 +41,7 @@ billingRouter.put("/company", async (req: AuthRequest, res) => {
 });
 
 billingRouter.post("/checkout", async (req: AuthRequest, res) => {
-  if (!stripeEnabled()) return res.status(409).json({ message: "O pagamento pelo site ainda não está ligado." });
+  if (!(await stripeEnabled())) return res.status(409).json({ message: "O pagamento pelo site ainda não está ligado." });
   let c = req.company!;
   const plan = (await adminPool.query("SELECT * FROM saas_plans WHERE id=$1 AND active", [String(req.body?.plan_id ?? "")])).rows[0];
   if (!plan) return res.status(404).json({ message: "Plano não encontrado." });
@@ -90,7 +90,7 @@ billingRouter.post("/sync", async (req: AuthRequest, res) => { res.json(await ov
 
 billingRouter.post("/cancel", async (req: AuthRequest, res) => {
   const c = req.company!;
-  if (!stripeEnabled() || !c.stripe_subscription_id || c.status === "canceled") {
+  if (!(await stripeEnabled()) || !c.stripe_subscription_id || c.status === "canceled") {
     return res.status(409).json({ message: "Não há assinatura para cancelar." });
   }
   await stripe("POST", `/subscriptions/${encodeURIComponent(c.stripe_subscription_id)}`, { cancel_at_period_end: "true" });
@@ -100,7 +100,7 @@ billingRouter.post("/cancel", async (req: AuthRequest, res) => {
 /** Página da Stripe para pagar a fatura que falhou. */
 billingRouter.post("/open-invoice", async (req: AuthRequest, res) => {
   const c = req.company!;
-  if (!stripeEnabled() || !c.stripe_subscription_id) return res.status(409).json({ message: "Não há fatura em aberto." });
+  if (!(await stripeEnabled()) || !c.stripe_subscription_id) return res.status(409).json({ message: "Não há fatura em aberto." });
   const sub = await stripe("GET", `/subscriptions/${encodeURIComponent(c.stripe_subscription_id)}?expand[]=latest_invoice`);
   const url = sub.latest_invoice?.status === "open" ? sub.latest_invoice.hosted_invoice_url : null;
   if (!url) return res.status(404).json({ message: "Não há fatura em aberto." });

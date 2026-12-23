@@ -30,11 +30,6 @@ export function publicCompany(c: Company) {
   };
 }
 
-export function isPlatformAdmin(email: string) {
-  return (process.env.PLATFORM_ADMIN_EMAILS || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean)
-    .includes(email.toLowerCase());
-}
-
 const OPEN_PROJECT = "flow_stage<>'completed' AND status NOT IN ('finished','cancelled')";
 
 export async function usage(companyId: string) {

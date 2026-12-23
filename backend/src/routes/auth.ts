@@ -2,16 +2,17 @@ import { Router, type Request } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { adminPool } from "../lib/db.js";
-import { isPlatformAdmin, publicCompany, TRIAL_DAYS, type Company } from "../lib/companies.js";
+import { publicCompany, TRIAL_DAYS, type Company } from "../lib/companies.js";
+import { isPlatformAdmin } from "../lib/stripe.js";
 import { authForAccount, type AuthRequest, type AuthUser } from "../middleware/auth.js";
 
 export const authRouter = Router();
 
-function session(user: AuthUser, company: Company) {
+async function session(user: AuthUser, company: Company) {
   const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
   return {
     token: jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn: "12h" }),
-    user: { ...payload, company: publicCompany(company), platform_admin: isPlatformAdmin(user.email) }
+    user: { ...payload, company: publicCompany(company), platform_admin: await isPlatformAdmin(user.email) }
   };
 }
 
@@ -43,7 +44,7 @@ authRouter.post("/register", async (req: Request, res) => {
       await client.query("INSERT INTO operational_indicator_settings_v14(id,tenant_id) VALUES(1,$1)", [company.id]);
     }
     await client.query("COMMIT");
-    return res.status(201).json(session(user, company));
+    return res.status(201).json(await session(user, company));
   } catch (error: any) {
     await client.query("ROLLBACK");
     if (error?.code === "23505") {
@@ -65,9 +66,9 @@ authRouter.post("/login", async (req: Request, res) => {
     return res.status(401).json({ message: "E-mail ou senha inválidos." });
   }
   const company = (await adminPool.query("SELECT * FROM companies WHERE id=$1", [user.tenant_id])).rows[0];
-  return res.json(session(user, company));
+  return res.json(await session(user, company));
 });
 
-authRouter.get("/me", authForAccount, (req: AuthRequest, res) => {
-  res.json({ user: { ...req.user!, company: publicCompany(req.company!), platform_admin: isPlatformAdmin(req.user!.email) } });
+authRouter.get("/me", authForAccount, async (req: AuthRequest, res) => {
+  res.json({ user: { ...req.user!, company: publicCompany(req.company!), platform_admin: await isPlatformAdmin(req.user!.email) } });
 });

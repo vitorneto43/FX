@@ -18,7 +18,7 @@ platformRouter.get("/", async (_req, res) => {
        FROM companies c ORDER BY c.created_at DESC`),
     adminPool.query("SELECT * FROM saas_plans ORDER BY position,name")
   ]);
-  res.json({ companies: companies.rows, plans: plans.rows, payments_enabled: stripeEnabled() });
+  res.json({ companies: companies.rows, plans: plans.rows, payments_enabled: await stripeEnabled() });
 });
 
 platformRouter.patch("/companies/:id", async (req, res) => {

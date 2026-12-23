@@ -45,7 +45,7 @@ export function PlatformPage() {
 
   return <><PageHeader title="Todas as vidraçarias" subtitle="Só você vê esta tela. Os dados internos de cada vidraçaria não aparecem aqui." />
     {error && <ErrorBox message={error} />}{notice && <div className="notice" role="status">{notice}</div>}
-    {!data.payments_enabled && <div className="plan-notice"><span>Pagamento pelo site desligado. Falta colocar a chave da Stripe (STRIPE_SECRET_KEY) no servidor.</span></div>}
+    {!data.payments_enabled && <div className="plan-notice"><span>Pagamento pelo site desligado. Confira a chave da Stripe (STRIPE_SECRET_KEY) no projeto fx, na Vercel.</span></div>}
     <Card><h2>{data.companies.length} {data.companies.length === 1 ? "vidraçaria" : "vidraçarias"}</h2><div className="table-wrap"><table>
       <thead><tr><th>Vidraçaria</th><th>Situação</th><th>Plano</th><th>Uso</th><th>Ação</th></tr></thead><tbody>
       {data.companies.map(r => <tr key={r.id}>

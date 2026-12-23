@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { adminPool, runAsTenant } from "../lib/db.js";
-import { canWrite, isPlatformAdmin, type Company } from "../lib/companies.js";
-import { refreshIfDue } from "../lib/stripe.js";
+import { canWrite, type Company } from "../lib/companies.js";
+import { isPlatformAdmin, refreshIfDue } from "../lib/stripe.js";
 
 export type AuthUser = {
   id: string;
@@ -62,8 +62,7 @@ export function requireRole(...roles: AuthUser["role"][]) {
 }
 
 export function platformOnly(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!req.user || !isPlatformAdmin(req.user.email)) {
-    return res.status(403).json({ message: "Sem permissão para esta operação." });
-  }
-  next();
+  const email = req.user?.email;
+  (email ? isPlatformAdmin(email) : Promise.resolve(false)).then(
+    ok => ok ? next() : res.status(403).json({ message: "Sem permissão para esta operação." }), next);
 }
