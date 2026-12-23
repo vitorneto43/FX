@@ -56,8 +56,8 @@ export async function limitReached(companyId: string, kind: "users" | "projects"
 }
 
 /** Endereços oficiais do FX, aceitos além dos que estiverem em CORS_ORIGIN. */
-export const SITE_URL = "https://fxvidracarias.com";
+export const SITE_URL = "https://www.fxvidracarias.com";
 export function allowedOrigins() {
   const extra = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
-  return { list: [SITE_URL, "https://www.fxvidracarias.com", ...extra], open: !extra.length };
+  return { list: [SITE_URL, "https://fxvidracarias.com", ...extra], open: !extra.length };
 }
