@@ -41,6 +41,8 @@ export async function syncCompany(c: Company): Promise<Company> {
     if (s.client_reference_id === c.id && s.status === "complete" && s.subscription) {
       subscriptionId = String(s.subscription);
       customerId = s.customer ? String(s.customer) : customerId;
+    } else if (s.status === "expired") {
+      await adminPool.query("UPDATE companies SET stripe_checkout_id=NULL WHERE id=$1 AND stripe_checkout_id=$2", [c.id, c.stripe_checkout_id]);
     }
   }
   if (!subscriptionId) return c;
@@ -62,12 +64,18 @@ export async function syncCompany(c: Company): Promise<Company> {
   return r.rows[0];
 }
 
-/** Confere na Stripe quando o período pago venceu, no máximo a cada 10 minutos. */
+/**
+ * Substitui o webhook: a cada acesso da vidraçaria, confere na Stripe se há um
+ * pagamento aberto que pode ter sido concluído (no máximo 1 vez por minuto) ou
+ * se o período pago venceu (no máximo a cada 10 minutos).
+ */
 export async function refreshIfDue(c: Company): Promise<Company> {
-  if (!stripeEnabled() || !c.stripe_subscription_id) return c;
+  if (!stripeEnabled()) return c;
   const now = Date.now();
-  const due = c.status === "past_due" || (c.period_ends_at && new Date(c.period_ends_at).getTime() < now && c.status !== "canceled");
-  const recent = c.billing_checked_at && now - new Date(c.billing_checked_at).getTime() < 600_000;
-  if (!due || recent) return c;
+  const since = c.billing_checked_at ? now - new Date(c.billing_checked_at).getTime() : Infinity;
+  const checkoutOpen = Boolean(c.stripe_checkout_id) && since > 60_000;
+  const expired = Boolean(c.stripe_subscription_id) && since > 600_000 && (c.status === "past_due" ||
+    (c.status !== "canceled" && !!c.period_ends_at && new Date(c.period_ends_at).getTime() < now));
+  if (!checkoutOpen && !expired) return c;
   return syncCompany(c).catch(e => { console.error(e); return c; });
 }
