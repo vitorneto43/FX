@@ -31,6 +31,7 @@ import {adminPool} from './lib/db.js';
 import {databaseReady} from './lib/migrate.js';
 import {billingRouter,plansRouter} from './routes/billing.js';
 import {platformRouter} from './routes/platform.js';
+import {partnersRouter} from './routes/partners.js';
 
 if(!process.env.JWT_SECRET)throw new Error('JWT_SECRET não configurado.');
 const app=express();
@@ -46,6 +47,7 @@ app.get('/api/payment-key',(_q,res)=>res.json({key:paymentPublicKey()}));
 app.use('/api/plans',plansRouter);
 app.use('/api/billing',billingRouter);
 app.use('/api/platform',platformRouter);
+app.use('/api/parceria',partnersRouter);
 app.use('/api/auth',authRouter);
 app.use('/api/dashboard',dashboardRouter);
 app.use('/api/clients',clientsRouter);

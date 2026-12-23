@@ -13,6 +13,7 @@ const ALLOWED = [
   ["POST", /^\/checkout\/sessions\/cs_\w+\/expire$/],
   ["GET", /^\/subscriptions\/sub_\w+(\?expand\[\]=latest_invoice)?$/],
   ["POST", /^\/subscriptions\/sub_\w+$/],
+  ["GET", /^\/invoices\?subscription=sub_\w+&status=paid&limit=100(&expand\[\]=data\.charge)?$/],
 ];
 
 function readKey() {
