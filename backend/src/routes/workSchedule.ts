@@ -54,7 +54,7 @@ workScheduleRouter.post("/resources",async(req,res)=>{
   const b=req.body??{};
   if(!b.name||!b.resource_type)return res.status(400).json({message:"Nome e tipo do recurso são obrigatórios."});
   const r=await pool.query(`INSERT INTO schedule_resources_v13(resource_type,name,description) VALUES($1,$2,$3)
-    ON CONFLICT(resource_type,name) DO UPDATE SET active=TRUE,description=EXCLUDED.description,updated_at=NOW() RETURNING *`,[b.resource_type,b.name,b.description||null]);
+    ON CONFLICT(tenant_id,resource_type,name) DO UPDATE SET active=TRUE,description=EXCLUDED.description,updated_at=NOW() RETURNING *`,[b.resource_type,b.name,b.description||null]);
   res.status(201).json(r.rows[0]);
 });
 
@@ -88,7 +88,7 @@ workScheduleRouter.put("/events/:eventId",async(req:AuthRequest,res)=>{
 workScheduleRouter.post("/events/:eventId/status",async(req:AuthRequest,res)=>{
   const id=p(req.params.eventId),status=String(req.body?.status||"");
   if(!['planned','confirmed','in_progress','done','cancelled'].includes(status))return res.status(400).json({message:"Status inválido."});
-  const r=await pool.query(`UPDATE work_schedule_events_v13 SET status=$2,client_confirmed=CASE WHEN $2='confirmed' THEN TRUE ELSE client_confirmed END,updated_by=$3,updated_at=NOW() WHERE id=$1 RETURNING *`,[id,status,req.user?.id||null]);
+  const r=await pool.query(`UPDATE work_schedule_events_v13 SET status=$2::text,client_confirmed=CASE WHEN $2::text='confirmed' THEN TRUE ELSE client_confirmed END,updated_by=$3,updated_at=NOW() WHERE id=$1 RETURNING *`,[id,status,req.user?.id||null]);
   if(!r.rowCount)return res.status(404).json({message:"Agendamento não encontrado."});
   if(status==='in_progress')await pool.query(`UPDATE works SET flow_stage='execution',updated_at=NOW() WHERE id=$1 AND flow_stage<>'completed'`,[r.rows[0].work_id]);
   await history(r.rows[0].work_id,req.user?.id,"Status do agendamento atualizado",status);

@@ -197,3 +197,14 @@ table{font-size:14px}tbody tr:hover{background:#f8fafc}
   .main{padding:14px 14px 40px}
   .nav{white-space:normal}
 }
+
+/* FX v16 — Várias vidraçarias, planos e acesso */
+label{min-width:0}.auth-card label,.form-grid label{display:grid;gap:5px;font-size:14px;font-weight:600;align-content:start}.form-grid label.check{display:flex;align-items:center;gap:8px}.form-grid label.check input{width:auto}.form-grid label.wide{grid-column:span 2}.form-grid>button{align-self:end}
+.auth-page{padding:28px 16px}.auth-column{display:grid;justify-items:center;gap:20px;width:min(980px,100%)}.auth-hint{margin:0 0 6px;color:#4b5563;line-height:1.45}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:100%;margin-bottom:20px}.plan-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}.plan-card.current{border:2px solid #2563eb}.plan-card h3,.plan-card p{margin:0}.plan-price strong{font-size:22px}.plan-card ul{margin:0 0 8px;padding-left:18px;color:#374151;flex:1}.plan-current{font-weight:700;color:#1d4ed8}
+.primary-button,.ghost-button{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;text-decoration:none}.primary-button{background:#2563eb;color:#fff}.ghost-button,form .ghost-button,td .ghost-button{background:#e5e7eb;color:#111827}.primary-button:disabled{opacity:.6}
+.form-actions,.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.inline-form{display:flex;gap:6px}.inline-form input{min-width:140px}td input[type=checkbox]{width:20px;height:20px}
+.plan-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#dbeafe;color:#1e3a8a;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-weight:600}.plan-notice.bad{background:#fee2e2;color:#991b1b}.plan-notice button{border:0;border-radius:8px;padding:8px 12px;background:#111827;color:#fff;font-weight:700}
+.notice{background:#dcfce7;color:#166534;padding:12px;border-radius:10px;margin-bottom:12px}.confirm-card{border:2px solid #2563eb}
+@media(max-width:760px){.form-grid label.wide{grid-column:auto}}
+.v9-stage-buttons button{border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:9px 11px}.v9-stage-buttons .active-stage{background:#2563eb;color:#fff;border-color:#2563eb;opacity:1}

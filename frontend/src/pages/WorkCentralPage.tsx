@@ -67,8 +67,9 @@ export function WorkCentralPage(){
   }
 
   return <>
-    <PageHeader title="FX v9 — Gestão Operacional por Obras" subtitle="A venda termina no CRM. A partir daí, a Obra concentra operação, histórico, checklists, materiais, evidências e documentos."/>
-    {error&&<ErrorBox message={error}/>} 
+    <PageHeader title="Minhas obras e projetos" subtitle="Cada projeto fica separado. Toque em um para ver etapas, materiais, compras, fotos e documentos."/>
+    {error&&<ErrorBox message={error}/>}
+    <NewProject open={works.length===0} onCreated={async id=>{setError("");await loadWorks();setSelected(id);setTab("Resumo");}} onError={setError}/>
 
     <div className="v9-kanban">
       {stages.map(stage=><section className="v9-kanban-column" key={stage.key}>
@@ -76,7 +77,8 @@ export function WorkCentralPage(){
         <div className="v9-kanban-cards">
           {works.filter(w=>w.flow_stage===stage.key).map(w=><button key={w.id} className={`v9-work-card ${selected===w.id?"selected-work":""}`} onClick={()=>{setSelected(w.id);setTab("Resumo")}}>
             <div className="work-list-top"><strong>Obra {w.work_number}</strong>{Number(w.open_task_count)>0&&<span className="task-badge">{w.open_task_count}</span>}</div>
-            <span>{w.client_name||w.name}</span>
+            <span>{w.name}</span>
+            {w.client_name&&<small>{w.client_name}</small>}
             <small>{w.service_count} serviço(s) • {w.checklist_pending_count||0} checklist pendente(s)</small>
             {w.waiting_reason&&<em className="v9-waiting">⚠ {w.waiting_reason}</em>}
             <div className="progress-track"><div style={{width:`${w.progress_percent}%`}}/></div>
@@ -87,7 +89,7 @@ export function WorkCentralPage(){
 
     {detail&&<>
       <div className="work-sticky-header v9-sticky">
-        <div><strong>Obra {detail.work.work_number}</strong><span>{detail.work.client_name||detail.work.name}</span></div>
+        <div><strong>Obra {detail.work.work_number}</strong><span>{detail.work.name}{detail.work.client_name?` · ${detail.work.client_name}`:""}</span></div>
         <div className="work-header-meta">
           <span>Etapa: <b>{stageLabel(detail.work.flow_stage)}</b></span>
           <span>CRM: {detail.work.crm_number||"—"}</span>
@@ -136,4 +138,41 @@ export function WorkCentralPage(){
       {tab==="Histórico"&&<><Card><h2>Linha do tempo da obra</h2><div className="v9-timeline">{detail.history.map(h=><article key={h.id}><strong>{new Date(h.created_at).toLocaleString("pt-BR")}</strong><span>{h.user_name||"Sistema"}: {h.action}{h.details&&` — ${h.details}`}</span></article>)}</div></Card><Card><h2>Movimentação entre etapas</h2><div className="v9-timeline">{detail.stageHistory.map(h=><article key={h.id}><strong>{new Date(h.created_at).toLocaleString("pt-BR")}</strong><span>{h.changed_by_name||"Sistema"}: {h.from_stage?`${stageLabel(h.from_stage)} → `:""}{stageLabel(h.to_stage)}{h.reason&&` — ${h.reason}`}</span></article>)}</div></Card></>}
     </>}
   </>;
+}
+
+type ClientOption={id:string;name:string};
+
+/** Cadastro rápido: o cliente pode ser um já cadastrado ou digitado na hora. */
+function NewProject({open,onCreated,onError}:{open:boolean;onCreated:(id:string)=>Promise<void>;onError:(m:string)=>void}){
+  const[show,setShow]=useState(false);
+  const[clients,setClients]=useState<ClientOption[]>([]);
+  const[clientId,setClientId]=useState("");
+  const[saving,setSaving]=useState(false);
+  const visible=show||open;
+  useEffect(()=>{if(visible)void api<ClientOption[]>("/clients").then(setClients).catch(()=>{});},[visible]);
+
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const form=e.currentTarget;const payload=Object.fromEntries(new FormData(form));
+    try{
+      setSaving(true);
+      const w=await api<{id:string}>("/work-central/from-deal",{method:"POST",body:JSON.stringify(payload)});
+      form.reset();setClientId("");setShow(false);await onCreated(w.id);
+    }catch(err){onError(err instanceof Error?err.message:"Erro");}
+    finally{setSaving(false);}
+  }
+
+  if(!visible)return <button className="primary-button" onClick={()=>setShow(true)}>+ Novo projeto</button>;
+  return <Card><h2>Novo projeto</h2><form className="form-grid" onSubmit={submit}>
+    <label>Cliente<select name="client_id" value={clientId} onChange={e=>setClientId(e.target.value)}>
+      <option value="">Cliente novo</option>{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    {!clientId&&<label>Nome do cliente novo<input name="client_name" required/></label>}
+    {!clientId&&<label>Telefone do cliente<input name="client_phone" type="tel"/></label>}
+    <label>Nome do projeto<input name="name" placeholder="Ex.: Box do banheiro e espelhos" required/></label>
+    <label>Endereço<input name="address"/></label>
+    <label>Data prevista<input name="expected_date" type="date"/></label>
+    <label>Valor vendido (R$)<input name="contracted_value" type="number" min="0" step="0.01" inputMode="decimal"/></label>
+    <label>Responsável<input name="responsible_name"/></label>
+    <div className="form-actions"><button disabled={saving}>{saving?"Criando...":"Criar projeto"}</button>
+      {!open&&<button type="button" className="ghost-button" onClick={()=>setShow(false)}>Cancelar</button>}</div>
+  </form></Card>;
 }

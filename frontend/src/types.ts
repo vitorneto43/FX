@@ -1,4 +1,15 @@
-export type User = { id: string; name: string; email: string; role: "admin"|"manager"|"operator" };
+export type User = { id: string; name: string; email: string; role: "admin"|"manager"|"operator"; company?: Company; platform_admin?: boolean };
+
+export type Company = {
+  id: string; name: string; document?: string|null; phone?: string|null; plan_id: string;
+  status: "trial"|"active"|"past_due"|"blocked"|"canceled";
+  trial_ends_at?: string|null; period_ends_at?: string|null; cancel_at_period_end: boolean; can_write: boolean;
+};
+
+export type Plan = {
+  id: string; name: string; description?: string|null; price_cents: number|null;
+  max_users: number|null; max_projects: number|null; active?: boolean;
+};
 
 export type Client = {
   id: string; name: string; document?: string; phone?: string; email?: string; address?: string; notes?: string;

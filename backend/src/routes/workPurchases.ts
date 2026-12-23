@@ -106,11 +106,11 @@ workPurchasesRouter.post("/:purchaseId/status",async(req:AuthRequest,res)=>{
   const id=p(req.params.purchaseId),status=String(req.body?.status||"");
   const allowed=["draft","requested","quoted","ordered","cancelled"];
   if(!allowed.includes(status))return res.status(400).json({message:"Status inválido para alteração manual."});
-  const r=await pool.query(`UPDATE work_purchase_requests_v12 SET status=$2,
-    requested_at=CASE WHEN $2='requested' THEN COALESCE(requested_at,NOW()) ELSE requested_at END,
-    approved_by=CASE WHEN $2 IN ('quoted','ordered') THEN COALESCE(approved_by,$3) ELSE approved_by END,
-    approved_at=CASE WHEN $2 IN ('quoted','ordered') THEN COALESCE(approved_at,NOW()) ELSE approved_at END,
-    ordered_at=CASE WHEN $2='ordered' THEN COALESCE(ordered_at,NOW()) ELSE ordered_at END,
+  const r=await pool.query(`UPDATE work_purchase_requests_v12 SET status=$2::text,
+    requested_at=CASE WHEN $2::text='requested' THEN COALESCE(requested_at,NOW()) ELSE requested_at END,
+    approved_by=CASE WHEN $2::text IN ('quoted','ordered') THEN COALESCE(approved_by,$3) ELSE approved_by END,
+    approved_at=CASE WHEN $2::text IN ('quoted','ordered') THEN COALESCE(approved_at,NOW()) ELSE approved_at END,
+    ordered_at=CASE WHEN $2::text='ordered' THEN COALESCE(ordered_at,NOW()) ELSE ordered_at END,
     updated_at=NOW() WHERE id=$1 RETURNING *`,[id,status,req.user?.id||null]);
   if(!r.rowCount)return res.status(404).json({message:"Compra não encontrada."});
   await history(r.rows[0].work_id,req.user?.id,"Status da compra atualizado",status); res.json(r.rows[0]);
@@ -132,7 +132,7 @@ workPurchasesRouter.post("/:purchaseId/items/:itemId/receive",async(req:AuthRequ
     await c.query(`INSERT INTO inventory_movements_v11(inventory_item_id,work_id,movement_type,quantity,unit_cost,reference,notes,created_by) VALUES($1,$2,'entry',$3,$4,$5,$6,$7)`,[row.inventory_item_id,row.work_id,quantity,unitCost,b.reference||null,`Recebimento compra #${purchaseId}${b.notes?` — ${b.notes}`:""}`,req.user?.id||null]);
     const pendingR=await c.query(`SELECT COALESCE(SUM(quantity-received_quantity),0) pending FROM work_purchase_items_v12 WHERE purchase_request_id=$1`,[purchaseId]);
     const remaining=Number(pendingR.rows[0].pending||0);
-    await c.query(`UPDATE work_purchase_requests_v12 SET status=$2,received_at=CASE WHEN $2='received' THEN NOW() ELSE received_at END,updated_at=NOW() WHERE id=$1`,[purchaseId,remaining<=0?'received':'partial']);
+    await c.query(`UPDATE work_purchase_requests_v12 SET status=$2::text,received_at=CASE WHEN $2::text='received' THEN NOW() ELSE received_at END,updated_at=NOW() WHERE id=$1`,[purchaseId,remaining<=0?'received':'partial']);
     await c.query("COMMIT");
     await history(row.work_id,req.user?.id,"Material recebido de compra",`${row.name}: ${quantity} ${row.unit}`);
     res.json({ok:true,status:remaining<=0?'received':'partial'});

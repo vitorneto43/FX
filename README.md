@@ -22,6 +22,14 @@ Sistema web completo de controle de estoque, obras, compras, fornecedores e cust
 - Frontend React/TypeScript.
 - Docker Compose para o PostgreSQL.
 
+## Várias vidraçarias
+
+- Cada cadastro cria uma vidraçaria nova, com 14 dias de teste. A equipe entra pela tela Usuários e acessos.
+- Toda tabela tem `tenant_id` e regras RLS no PostgreSQL (15 ou mais novo). As rotas usam `pool`, que trabalha com o papel `fx_app` e só enxerga a vidraçaria de quem está logado. `adminPool` vê tudo: use só em login, cobrança e plataforma.
+- A mudança do banco (`backend/src/lib/migrate.ts`) roda sozinha uma vez, depois dos arquivos de `backend/sql`. O que já existia vira a primeira vidraçaria.
+- Tabela nova precisa de `tenant_id`, política RLS e permissão para `fx_app`, como em `migrate.ts`.
+- Planos, preços e limites são editados na tela Todas as vidraçarias (`PLATFORM_ADMIN_EMAILS`). O pagamento usa `STRIPE_SECRET_KEY` e não precisa de webhook.
+
 ## Requisitos
 
 - Node.js 20 ou superior.
@@ -76,7 +84,7 @@ http://localhost:5173
 
 ## Primeiro acesso
 
-Abra o sistema e clique em **Criar primeira conta**. O primeiro usuário será administrador.
+Abra o sistema e clique em **Cadastrar minha vidraçaria**. Quem cadastra é o administrador dela.
 
 ## Produção
 

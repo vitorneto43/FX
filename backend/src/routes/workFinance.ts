@@ -7,7 +7,7 @@ workFinanceRouter.use(authRequired);
 
 async function history(workId:string,userId:string|undefined,title:string,details?:string){
   try{
-    await pool.query(`INSERT INTO work_history(work_id,user_id,title,details)
+    await pool.query(`INSERT INTO work_history(work_id,user_id,action,details)
       VALUES($1,$2,$3,$4)`,[workId,userId||null,title,details||null]);
   }catch{}
 }

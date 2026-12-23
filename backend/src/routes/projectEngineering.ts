@@ -129,9 +129,9 @@ projectEngineeringRouter.put("/revisions/:revisionId/status", async (req:AuthReq
   const b=req.body??{};
   const revision=await pool.query(
     `UPDATE technical_project_revisions SET
-      status=$1,
-      approved_by=CASE WHEN $1='approved' THEN $2 ELSE approved_by END,
-      approved_at=CASE WHEN $1='approved' THEN NOW() ELSE approved_at END
+      status=$1::text,
+      approved_by=CASE WHEN $1::text='approved' THEN $2::uuid ELSE approved_by END,
+      approved_at=CASE WHEN $1::text='approved' THEN NOW() ELSE approved_at END
      WHERE id=$3
      RETURNING *`,
     [b.status,req.user?.id,String(req.params.revisionId)]
@@ -143,9 +143,9 @@ projectEngineeringRouter.put("/revisions/:revisionId/status", async (req:AuthReq
 
   await pool.query(
     `UPDATE technical_projects SET
-      revision=$1,status=$2,
-      approved_by=CASE WHEN $2='approved' THEN $3 ELSE approved_by END,
-      approved_at=CASE WHEN $2='approved' THEN NOW() ELSE approved_at END,
+      revision=$1,status=$2::text,
+      approved_by=CASE WHEN $2::text='approved' THEN $3::uuid ELSE approved_by END,
+      approved_at=CASE WHEN $2::text='approved' THEN NOW() ELSE approved_at END,
       updated_at=NOW()
      WHERE id=$4`,
     [revision.rows[0].revision_code,b.status,req.user?.id,revision.rows[0].project_id]

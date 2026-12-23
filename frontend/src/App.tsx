@@ -12,6 +12,9 @@ import { StockPage } from "./pages/StockPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
 import { QualityPage } from "./pages/QualityPage";
 import { UsersPage } from "./pages/UsersPage";
+import { PlanPage } from "./pages/PlanPage";
+import { PlatformPage } from "./pages/PlatformPage";
+import { api } from "./api";
 import type { User } from "./types";
 import { OperationalPanelPage } from "./pages/OperationalPanelPage";
 import { TechnicalProjectsPage } from "./pages/TechnicalProjectsPage";
@@ -26,7 +29,7 @@ import { WorkFinancePage } from "./pages/WorkFinancePage";
 
 /** A tela atual fica no endereço (#/obras...), então atualizar a página ou usar o botão Voltar funciona. */
 function pageFromHash(): Page {
-  const p = window.location.hash.replace(/^#\/?/, "") as Page;
+  const p = window.location.hash.replace(/^#\/?/, "").split("?")[0] as Page;
   return findItem(p) ? p : "home";
 }
 
@@ -39,6 +42,15 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Busca de novo a vidraçaria e o plano, que podem ter mudado desde o último acesso
+  const refreshUser = () => api<{ user: User }>("/auth/me").then(r => { localStorage.setItem("fx_user", JSON.stringify(r.user)); setUser(r.user); });
+  useEffect(() => {
+    const onLogout = () => setUser(null);
+    window.addEventListener("fx-logout", onLogout);
+    if (user) void refreshUser().catch(() => {});
+    return () => window.removeEventListener("fx-logout", onLogout);
+  }, [user?.id]);
 
   function setPage(p: Page) { if (p !== page) window.location.hash = `/${p}`; }
   function onAuth(token: string, u: User) { localStorage.setItem("fx_token", token); localStorage.setItem("fx_user", JSON.stringify(u)); setUser(u); }
@@ -68,5 +80,7 @@ export default function App() {
     {page === "documents" && <DocumentsPage />}
     {page === "quality" && <QualityPage />}
     {page === "users" && (user.role === "admin" ? <UsersPage /> : <p>Somente administradores podem ver esta tela.</p>)}
+    {page === "my_plan" && (user.role === "admin" ? <PlanPage onChange={refreshUser} /> : <p>Somente administradores podem ver esta tela.</p>)}
+    {page === "platform" && (user.platform_admin ? <PlatformPage /> : <p>Você não tem acesso a esta tela.</p>)}
   </Layout>;
 }

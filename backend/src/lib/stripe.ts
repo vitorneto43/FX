@@ -1,0 +1,73 @@
+import { adminPool } from "./db.js";
+import type { Company } from "./companies.js";
+
+export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
+
+/** Chamada direta à API da Stripe, sem biblioteca extra. */
+export async function stripe(method: "GET" | "POST", path: string, body: Record<string, string> = {}, idempotencyKey?: string) {
+  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      "Stripe-Version": "2024-06-20",
+      ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {})
+    },
+    ...(method === "POST" ? { body: new URLSearchParams(body).toString() } : {})
+  });
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error("Stripe", path, data?.error?.type, data?.error?.code, data?.error?.message);
+    throw Object.assign(new Error("Não foi possível falar com o sistema de pagamento. Tente de novo em instantes."), { status: 502 });
+  }
+  return data;
+}
+
+function toStatus(s: string) {
+  if (s === "active" || s === "trialing") return "active";
+  if (s === "past_due" || s === "unpaid" || s === "incomplete") return "past_due";
+  return "canceled";
+}
+
+/** Busca a situação real da assinatura na Stripe e grava na vidraçaria. */
+export async function syncCompany(c: Company): Promise<Company> {
+  if (!stripeEnabled()) return c;
+  await adminPool.query("UPDATE companies SET billing_checked_at=NOW() WHERE id=$1", [c.id]);
+
+  let subscriptionId = c.stripe_subscription_id;
+  let customerId = c.stripe_customer_id;
+  if (c.stripe_checkout_id) {
+    const s = await stripe("GET", `/checkout/sessions/${encodeURIComponent(c.stripe_checkout_id)}`);
+    if (s.client_reference_id === c.id && s.status === "complete" && s.subscription) {
+      subscriptionId = String(s.subscription);
+      customerId = s.customer ? String(s.customer) : customerId;
+    }
+  }
+  if (!subscriptionId) return c;
+
+  const sub = await stripe("GET", `/subscriptions/${encodeURIComponent(subscriptionId)}`);
+  if (sub.metadata?.company_id !== c.id) return c;
+  const end = sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end;
+  const paidCheckout = subscriptionId !== c.stripe_subscription_id;
+  const r = await adminPool.query(
+    `UPDATE companies SET
+       stripe_subscription_id=$2, stripe_customer_id=$3,
+       stripe_checkout_id=CASE WHEN $8 THEN NULL ELSE stripe_checkout_id END,
+       plan_id=COALESCE((SELECT id FROM saas_plans WHERE id=$4),plan_id),
+       status=CASE WHEN status='blocked' AND NOT $8 THEN status ELSE $5 END,
+       period_ends_at=$6, cancel_at_period_end=$7
+     WHERE id=$1 RETURNING *`,
+    [c.id, subscriptionId, customerId, sub.metadata?.plan_id || null, toStatus(sub.status),
+     end ? new Date(end * 1000) : null, Boolean(sub.cancel_at_period_end), paidCheckout]);
+  return r.rows[0];
+}
+
+/** Confere na Stripe quando o período pago venceu, no máximo a cada 10 minutos. */
+export async function refreshIfDue(c: Company): Promise<Company> {
+  if (!stripeEnabled() || !c.stripe_subscription_id) return c;
+  const now = Date.now();
+  const due = c.status === "past_due" || (c.period_ends_at && new Date(c.period_ends_at).getTime() < now && c.status !== "canceled");
+  const recent = c.billing_checked_at && now - new Date(c.billing_checked_at).getTime() < 600_000;
+  if (!due || recent) return c;
+  return syncCompany(c).catch(e => { console.error(e); return c; });
+}

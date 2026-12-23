@@ -6,9 +6,10 @@ export type Page =
   | "home" | "dashboard" | "work_central" | "technical_report" | "work_stock" | "work_purchases"
   | "work_schedule" | "operational_indicators" | "work_finance" | "works" | "technical_projects"
   | "project_engineering" | "planning" | "purchases" | "receiving" | "clients" | "suppliers"
-  | "products" | "stock" | "documents" | "quality" | "users";
+  | "products" | "stock" | "documents" | "quality" | "users"
+  | "my_plan" | "platform";
 
-type Item = { page: Page; label: string; hint: string; adminOnly?: boolean };
+type Item = { page: Page; label: string; hint: string; adminOnly?: boolean; platformOnly?: boolean };
 type Group = { title: string; icon: ReactNode; items: Item[] };
 
 /* Ícones simples em SVG, sem dependência externa */
@@ -29,7 +30,7 @@ export const GROUPS: Group[] = [
     { page: "dashboard", label: "Tarefas e pendências", hint: "Tudo o que está aberto, por obra e por responsável." },
   ]},
   { title: "Obras", icon: icons.works, items: [
-    { page: "work_central", label: "Minhas obras", hint: "Abra uma obra e veja tudo dela em um só lugar." },
+    { page: "work_central", label: "Minhas obras e projetos", hint: "Crie um projeto novo ou abra uma obra e veja tudo dela em um só lugar." },
     { page: "works", label: "Etapas das obras", hint: "Em que etapa cada obra está, da medição à instalação." },
     { page: "work_schedule", label: "Agenda de instalação", hint: "Quando e com qual equipe cada obra será feita." },
     { page: "technical_report", label: "Medição / laudo técnico", hint: "Preencha a medição e as fotos direto do celular na obra." },
@@ -57,6 +58,8 @@ export const GROUPS: Group[] = [
     { page: "clients", label: "Clientes", hint: "Cadastro de clientes." },
     { page: "suppliers", label: "Fornecedores", hint: "Cadastro de fornecedores." },
     { page: "users", label: "Usuários e acessos", hint: "Quem pode usar o sistema e o que pode fazer.", adminOnly: true },
+    { page: "my_plan", label: "Minha vidraçaria e plano", hint: "Dados da empresa, plano e pagamento.", adminOnly: true },
+    { page: "platform", label: "Todas as vidraçarias", hint: "Vidraçarias que usam o FX, planos e preços.", platformOnly: true },
   ]},
 ];
 
@@ -87,12 +90,12 @@ export function Layout(props: { user: User; page: Page; setPage: (p: Page) => vo
       <div className="brand">FX</div>
       <div className="user-box">
         <div className="avatar">{props.user.name.trim().charAt(0).toUpperCase()}</div>
-        <div><strong>{props.user.name}</strong><span>{label(props.user.role)}</span></div>
+        <div><strong>{props.user.company?.name ?? props.user.name}</strong><span>{props.user.name} · {label(props.user.role)}</span></div>
       </div>
 
       <nav>
         {GROUPS.map(g => {
-          const items = g.items.filter(i => !i.adminOnly || isAdmin);
+          const items = g.items.filter(i => (!i.adminOnly || isAdmin) && (!i.platformOnly || props.user.platform_admin));
           if (!items.length) return null;
           const single = items.length === 1;
           const isOpen = open === g.title;
@@ -115,6 +118,7 @@ export function Layout(props: { user: User; page: Page; setPage: (p: Page) => vo
     <div className="backdrop" onClick={() => setMenuOpen(false)} />
 
     <main className="main">
+      <PlanNotice user={props.user} go={go} />
       {current && props.page !== "home" && <div className="breadcrumb">
         <button onClick={() => go("home")}>Início</button><span>›</span>
         <span>{current.group.title}</span><span>›</span><strong>{current.item.label}</strong>
@@ -122,5 +126,21 @@ export function Layout(props: { user: User; page: Page; setPage: (p: Page) => vo
       </div>}
       {props.children}
     </main>
+  </div>;
+}
+
+/** Aviso no topo quando o teste está acabando ou o acesso ficou só para consulta. */
+function PlanNotice({ user, go }: { user: User; go: (p: Page) => void }) {
+  const c = user.company;
+  if (!c) return null;
+  const days = c.trial_ends_at ? Math.ceil((new Date(c.trial_ends_at).getTime() - Date.now()) / 86_400_000) : 0;
+  let text = "";
+  if (!c.can_write) text = c.status === "trial" ? "Seu teste acabou. Os dados continuam aqui, só para consulta." : "O acesso está só para consulta. Os dados continuam guardados.";
+  else if (c.status === "past_due") text = "O último pagamento não passou. Regularize para não perder o acesso.";
+  else if (c.status === "trial") text = days <= 1 ? "Seu teste grátis acaba hoje." : `Teste grátis: faltam ${days} dias.`;
+  if (!text) return null;
+  return <div className={`plan-notice ${c.can_write && c.status === "trial" ? "" : "bad"}`} role="status">
+    <span>{text}</span>
+    {user.role === "admin" ? <button onClick={() => go("my_plan")}>Ver planos</button> : <span>Fale com o administrador da vidraçaria.</span>}
   </div>;
 }

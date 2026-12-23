@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "../lib/db.js";
+import { limitReached } from "../lib/companies.js";
 import { authRequired, type AuthRequest } from "../middleware/auth.js";
 
 export const worksRouter = Router();
@@ -38,9 +39,11 @@ worksRouter.get("/:id", async (req, res) => {
   res.json({ ...work.rows[0], materials: materials.rows });
 });
 
-worksRouter.post("/", async (req, res) => {
+worksRouter.post("/", async (req: AuthRequest, res) => {
   const { client_id, name, description, status = "budget", contracted_value = 0, start_date, end_date } = req.body ?? {};
   if (!name) return res.status(400).json({ message: "Nome da obra é obrigatório." });
+  const limit = await limitReached(req.company!.id, "projects");
+  if (limit) return res.status(402).json({ message: limit });
   const result = await pool.query(
     `INSERT INTO works (client_id,name,description,status,contracted_value,start_date,end_date)
      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,

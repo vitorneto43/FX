@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "../lib/db.js";
+import { limitReached } from "../lib/companies.js";
 import { authRequired, type AuthRequest } from "../middleware/auth.js";
 
 export const workCentralRouter = Router();
@@ -20,7 +21,7 @@ async function ensureWorkV9Data(workId:string){
     `INSERT INTO work_checklist_items(work_id,template_item_id,stage,item_key,label,position,required)
      SELECT $1,t.id,t.stage,t.item_key,t.label,t.position,t.required
      FROM work_checklist_template_items t
-     WHERE t.active=TRUE
+     WHERE t.active=TRUE AND EXISTS(SELECT 1 FROM works WHERE id=$1)
      ON CONFLICT(work_id,item_key) DO NOTHING`,
     [workId]
   );
@@ -40,6 +41,7 @@ async function ensureWorkV9Data(workId:string){
        ('silicone','Silicone utilizado',90),
        ('profile','Perfil utilizado',100)
      ) AS x(field_key,field_label,position)
+     WHERE EXISTS(SELECT 1 FROM works WHERE id=$1)
      ON CONFLICT(work_id,field_key) DO NOTHING`,
     [workId]
   );
@@ -94,9 +96,13 @@ workCentralRouter.get("/",async(_req,res)=>{
 // Integração simples para CRM: recebe os dados do negócio ganho e cria a Obra.
 workCentralRouter.post("/from-deal",async(req:AuthRequest,res)=>{
   const b=req.body??{};
-  if(!b.client_id||!b.name){
-    return res.status(400).json({message:"Cliente e nome da obra são obrigatórios."});
+  const newClient=String(b.client_name||"").trim();
+  if((!b.client_id&&!newClient)||!b.name){
+    return res.status(400).json({message:"Cliente e nome do projeto são obrigatórios."});
   }
+  const limit=await limitReached(req.company!.id,"projects");
+  if(limit)return res.status(402).json({message:limit});
+  const contracted=Math.max(0,Number(b.contracted_value)||0);
 
   const duplicate=b.crm_number
     ? await pool.query(`SELECT id FROM works WHERE crm_number=$1 LIMIT 1`,[b.crm_number])
@@ -105,20 +111,27 @@ workCentralRouter.post("/from-deal",async(req:AuthRequest,res)=>{
     return res.status(409).json({message:"Já existe uma obra para este negócio do CRM.",work_id:duplicate.rows[0].id});
   }
 
-  const seq=await pool.query(`SELECT COALESCE(MAX(NULLIF(regexp_replace(COALESCE(work_number,''),'\\D','','g'), '')::int),0)+1 AS next_no FROM works`);
+  const seq=await pool.query(`SELECT COALESCE(MAX(NULLIF(regexp_replace(COALESCE(work_number,''),'\\D','','g'), '')::bigint),0)+1 AS next_no FROM works`);
   const workNumber=b.work_number||String(seq.rows[0].next_no).padStart(4,"0");
+
+  // Cliente novo pode ser cadastrado junto com o projeto.
+  const clientId=b.client_id||(await pool.query(
+    `INSERT INTO clients(name,phone) VALUES($1,$2) RETURNING id`,[newClient,b.client_phone||null])).rows[0].id;
 
   const r=await pool.query(
     `INSERT INTO works
       (work_number,name,client_id,address,operational_stage,flow_stage,
-       responsible_name,technical_manager,planned_date,sale_date,crm_number,crm_title,crm_link,priority)
-     VALUES($1,$2,$3,$4,'planning','new_work',$5,$6,$7,$8,$9,$10,$11,$12)
+       responsible_name,technical_manager,planned_date,sale_date,crm_number,crm_title,crm_link,priority,contracted_value)
+     VALUES($1,$2,$3,$4,'planning','new_work',$5,$6,$7,$8,$9,$10,$11,$12,$13)
      RETURNING *`,
-    [workNumber,b.name,b.client_id,b.address||null,b.responsible_name||null,b.technical_manager||b.responsible_name||null,b.expected_date||null,b.sale_date||new Date().toISOString().slice(0,10),b.crm_number||null,b.crm_title||b.name,b.crm_link||null,b.priority||"normal"]
+    [workNumber,b.name,clientId,b.address||null,b.responsible_name||null,b.technical_manager||b.responsible_name||null,b.expected_date||null,b.sale_date||new Date().toISOString().slice(0,10),b.crm_number||null,b.crm_title||b.name,b.crm_link||null,b.priority||"normal",contracted]
   );
 
+  if(contracted>0){
+    await pool.query(`INSERT INTO work_financial_profiles_v15(work_id,contract_value,updated_by) VALUES($1,$2,$3)`,[r.rows[0].id,contracted,req.user?.id||null]);
+  }
   await ensureWorkV9Data(r.rows[0].id);
-  await addHistory(r.rows[0].id,req.user?.id,"Obra criada",b.crm_number?`Criada automaticamente a partir do negócio CRM ${b.crm_number}.`:"Criada a partir de negócio ganho no CRM.");
+  await addHistory(r.rows[0].id,req.user?.id,"Obra criada",b.crm_number?`Criada automaticamente a partir do negócio CRM ${b.crm_number}.`:"Projeto criado no FX.");
   await pool.query(
     `INSERT INTO work_stage_history(work_id,from_stage,to_stage,reason,changed_by)
      VALUES($1,NULL,'new_work','Obra criada após fechamento da venda',$2)`,
@@ -178,7 +191,7 @@ workCentralRouter.put("/:workId/stage",async(req:AuthRequest,res)=>{
   }
 
   const updated=await pool.query(
-    `UPDATE works SET flow_stage=$1,completed_at=CASE WHEN $1='completed' THEN COALESCE(completed_at,NOW()) ELSE NULL END,updated_at=NOW() WHERE id=$2 RETURNING *`,
+    `UPDATE works SET flow_stage=$1::text,completed_at=CASE WHEN $1::text='completed' THEN COALESCE(completed_at,NOW()) ELSE NULL END,updated_at=NOW() WHERE id=$2 RETURNING *`,
     [toStage,String(req.params.workId)]
   );
   await pool.query(`INSERT INTO work_stage_history(work_id,from_stage,to_stage,reason,changed_by) VALUES($1,$2,$3,$4,$5)`,[String(req.params.workId),fromStage,toStage,b.reason||null,req.user?.id||null]);
@@ -190,7 +203,7 @@ workCentralRouter.put("/:workId/waiting",async(req:AuthRequest,res)=>{
   const b=req.body??{};
   const reason=String(b.reason||"").trim();
   const r=await pool.query(
-    `UPDATE works SET waiting_reason=$1,waiting_since=CASE WHEN $1 IS NULL THEN NULL WHEN waiting_reason IS DISTINCT FROM $1 OR waiting_since IS NULL THEN NOW() ELSE waiting_since END,updated_at=NOW() WHERE id=$2 RETURNING *`,
+    `UPDATE works SET waiting_reason=$1::text,waiting_since=CASE WHEN $1::text IS NULL THEN NULL WHEN waiting_reason IS DISTINCT FROM $1::text OR waiting_since IS NULL THEN NOW() ELSE waiting_since END,updated_at=NOW() WHERE id=$2 RETURNING *`,
     [reason||null,String(req.params.workId)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Obra não encontrada."});
@@ -201,7 +214,7 @@ workCentralRouter.put("/:workId/waiting",async(req:AuthRequest,res)=>{
 workCentralRouter.put("/checklist/:itemId",async(req:AuthRequest,res)=>{
   const completed=Boolean(req.body?.completed);
   const r=await pool.query(
-    `UPDATE work_checklist_items SET completed=$1,completed_at=CASE WHEN $1 THEN NOW() ELSE NULL END,completed_by=CASE WHEN $1 THEN $2 ELSE NULL END,updated_at=NOW() WHERE id=$3 RETURNING *`,
+    `UPDATE work_checklist_items SET completed=$1::boolean,completed_at=CASE WHEN $1 THEN NOW() ELSE NULL END,completed_by=CASE WHEN $1 THEN $2::uuid ELSE NULL END,updated_at=NOW() WHERE id=$3 RETURNING *`,
     [completed,req.user?.id||null,String(req.params.itemId)]
   );
   if(!r.rowCount)return res.status(404).json({message:"Item de checklist não encontrado."});

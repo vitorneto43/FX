@@ -73,7 +73,7 @@ technicalReportsRouter.put("/work/:workId",async(req:AuthRequest,res)=>{
 technicalReportsRouter.put("/items/:itemId",async(req:AuthRequest,res)=>{
   const itemId=p(req.params.itemId); const b=req.body??{};
   if(!["ok","attention","na",null,""].includes(b.result??null))return res.status(400).json({message:"Resultado inválido."});
-  const r=await pool.query(`UPDATE work_technical_report_items SET result=$2,notes=$3,checked_by=$4,checked_at=CASE WHEN $2 IS NULL THEN NULL ELSE NOW() END,updated_at=NOW() WHERE id=$1 RETURNING *`,[itemId,b.result||null,b.notes||null,req.user?.id||null]);
+  const r=await pool.query(`UPDATE work_technical_report_items SET result=$2::text,notes=$3,checked_by=$4,checked_at=CASE WHEN $2::text IS NULL THEN NULL ELSE NOW() END,updated_at=NOW() WHERE id=$1 RETURNING *`,[itemId,b.result||null,b.notes||null,req.user?.id||null]);
   if(!r.rowCount)return res.status(404).json({message:"Item não encontrado."}); res.json(r.rows[0]);
 });
 
@@ -87,7 +87,7 @@ technicalReportsRouter.post("/work/:workId/photo",async(req:AuthRequest,res)=>{
 
 technicalReportsRouter.put("/work/:workId/sign",async(req:AuthRequest,res)=>{
   const workId=p(req.params.workId); const report=await ensureReport(workId,req.user?.id); if(!report)return res.status(404).json({message:"Obra não encontrada."});
-  const b=req.body??{}; const r=await pool.query(`UPDATE work_technical_reports SET client_name_at_signature=$2,client_approved=$3,client_signature_at=CASE WHEN $2 IS NULL THEN NULL ELSE NOW() END,technician_name_at_signature=$4,technician_signature_at=CASE WHEN $4 IS NULL THEN NULL ELSE NOW() END,status=CASE WHEN $2 IS NOT NULL AND $4 IS NOT NULL THEN 'approved' ELSE status END,updated_by=$5,updated_at=NOW() WHERE work_id=$1 RETURNING *`,[workId,b.client_name||null,typeof b.client_approved==="boolean"?b.client_approved:null,b.technician_name||null,req.user?.id||null]);
+  const b=req.body??{}; const r=await pool.query(`UPDATE work_technical_reports SET client_name_at_signature=$2::text,client_approved=$3,client_signature_at=CASE WHEN $2::text IS NULL THEN NULL ELSE NOW() END,technician_name_at_signature=$4::text,technician_signature_at=CASE WHEN $4::text IS NULL THEN NULL ELSE NOW() END,status=CASE WHEN $2::text IS NOT NULL AND $4::text IS NOT NULL THEN 'approved' ELSE status END,updated_by=$5,updated_at=NOW() WHERE work_id=$1 RETURNING *`,[workId,b.client_name||null,typeof b.client_approved==="boolean"?b.client_approved:null,b.technician_name||null,req.user?.id||null]);
   await history(workId,req.user?.id,"Assinaturas do laudo atualizadas"); res.json(r.rows[0]);
 });
 
