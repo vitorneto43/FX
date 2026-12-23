@@ -24,7 +24,7 @@ export function WorkSchedulePage(){
  const grouped=useMemo(()=>{const m=new Map<string,EventRow[]>();for(const e of data.events){const k=e.start_at.slice(0,10);m.set(k,[...(m.get(k)||[]),e]);}return [...m.entries()];},[data.events]);
  const ready=data.readiness.filter(r=>r.flow_stage!=='completed').slice(0,12);
  return <>
-  <PageHeader title="FX v13 — Agenda Inteligente de Obras" subtitle="Agenda operacional com conflitos de equipe/veículo, prontidão da Obra e prioridade automática."/>
+  <PageHeader title="Agenda de instalação" subtitle="Marque as instalações. O FX avisa se a equipe ou o veículo já está ocupado."/>
   {error&&<ErrorBox message={error}/>} 
   <div className="v13-toolbar"><label>Início<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><button onClick={addResource}>+ Equipe / veículo</button></div>
   <div className="v13-kpis"><div><span>Prontas</span><strong>{data.readiness.filter(x=>x.readiness_status==='ready').length}</strong></div><div><span>Bloqueadas</span><strong>{data.readiness.filter(x=>x.readiness_status!=='ready').length}</strong></div><div><span>Agendamentos</span><strong>{data.events.filter(x=>x.status!=='cancelled').length}</strong></div><div><span>Confirmados</span><strong>{data.events.filter(x=>x.status==='confirmed').length}</strong></div></div>

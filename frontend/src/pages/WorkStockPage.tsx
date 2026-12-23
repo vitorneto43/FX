@@ -21,7 +21,7 @@ export function WorkStockPage(){
  async function addToWork(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=e.currentTarget,payload=Object.fromEntries(new FormData(f));await run(()=>api(`/work-stock/work/${selected}/materials`,{method:"POST",body:JSON.stringify(payload)}));f.reset();}
  async function action(id:string,kind:"reserve"|"release"|"consume"|"return"){const raw=prompt(`Quantidade para ${kind==="reserve"?"reservar":kind==="release"?"liberar":kind==="consume"?"consumir":"devolver"}:`);if(!raw)return;await run(()=>api(`/work-stock/reservations/${id}/${kind}`,{method:"POST",body:JSON.stringify({quantity:Number(raw.replace(",","."))})}));}
  return <>
-  <PageHeader title="FX v11 — Estoque por Obra" subtitle="Necessidade, reserva, consumo, devolução e falta de materiais sempre vinculados à Obra."/>
+  <PageHeader title="Material por obra" subtitle="O que cada obra precisa, o que já está reservado e o que falta."/>
   {error&&<ErrorBox message={error}/>} 
   <div className="v11-grid2">
    <Card><h2>Cadastro rápido de material</h2><form className="v11-form" onSubmit={createItem}><input name="name" required placeholder="Material"/><input name="unit" placeholder="Unidade (un, m, kg...)" defaultValue="un"/><input name="min_stock" type="number" step="0.001" min="0" placeholder="Estoque mínimo"/><input name="location" placeholder="Localização"/><button disabled={busy}>Cadastrar</button></form></Card>

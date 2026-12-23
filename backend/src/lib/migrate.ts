@@ -9,7 +9,6 @@ import { adminPool, APP_ROLE } from "./db.js";
  * Cada tabela ganha tenant_id (a vidraçaria dona da linha) e uma regra do
  * próprio PostgreSQL (RLS) que esconde as linhas das outras vidraçarias.
  */
-const VERSION = "016_varias_vidracarias";
 const TENANT = "NULLIF(current_setting('app.tenant_id',true),'')::uuid";
 
 /** Tabelas iguais para todos: o app lê, mas não altera. */
@@ -177,21 +176,35 @@ async function up(c: pg.PoolClient) {
   }
 }
 
+/** Preços de lançamento. Não mexe em plano que já tenha preço definido no painel. */
+async function launchPrices(c: pg.PoolClient) {
+  for (const [id, cents] of [["essencial", 14900], ["pro", 29900], ["enterprise", 69900]]) {
+    await c.query("UPDATE saas_plans SET price_cents=$2 WHERE id=$1 AND price_cents IS NULL", [id, cents]);
+  }
+}
+
+/** Etapas do banco, em ordem. Cada uma roda uma única vez. */
+const STEPS: Array<[string, (c: pg.PoolClient) => Promise<void>]> = [
+  ["016_varias_vidracarias", up],
+  ["017_precos_de_lancamento", launchPrices]
+];
+
 async function migrate() {
   const done = await adminPool.query("SELECT to_regclass('fx_migrations') t");
   if (done.rows[0].t) {
-    const r = await adminPool.query("SELECT 1 FROM fx_migrations WHERE version=$1", [VERSION]);
-    if (r.rowCount) return;
+    const r = await adminPool.query("SELECT 1 FROM fx_migrations WHERE version=ANY($1)", [STEPS.map(x => x[0])]);
+    if (r.rowCount === STEPS.length) return;
   }
   const c = await adminPool.connect();
   try {
     await c.query("BEGIN");
     await c.query("SELECT pg_advisory_xact_lock(hashtext('fx_migrations'))");
     await c.query("CREATE TABLE IF NOT EXISTS fx_migrations(version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
-    const again = await c.query("SELECT 1 FROM fx_migrations WHERE version=$1", [VERSION]);
-    if (!again.rowCount) {
-      await up(c);
-      await c.query("INSERT INTO fx_migrations(version) VALUES($1)", [VERSION]);
+    for (const [version, step] of STEPS) {
+      const applied = await c.query("SELECT 1 FROM fx_migrations WHERE version=$1", [version]);
+      if (applied.rowCount) continue;
+      await step(c);
+      await c.query("INSERT INTO fx_migrations(version) VALUES($1)", [version]);
     }
     await c.query("COMMIT");
   } catch (e) {

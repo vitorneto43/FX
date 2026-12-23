@@ -27,7 +27,7 @@ export function WorkPurchasesPage(){
  async function receive(item:any){const raw=prompt(`Receber ${item.inventory_name}. Pendente: ${n(item.pending_quantity)} ${item.unit}`);if(!raw)return;const qty=Number(raw.replace(",","."));if(!qty)return;await run(()=>api(`/work-purchases/${purchaseId}/items/${item.id}/receive`,{method:"POST",body:JSON.stringify({quantity:qty,unit_cost:item.unit_price})}));}
  const total=useMemo(()=>purchase?purchase.items.reduce((s,x)=>s+Number(x.quantity||0)*Number(x.unit_price||0),0)+Number(purchase.purchase.freight||0)-Number(purchase.purchase.discount||0):0,[purchase]);
  return <>
-  <PageHeader title="FX v12 — Compras por Obra" subtitle="Da falta detectada no estoque ao recebimento do material, sempre vinculado à Obra."/>
+  <PageHeader title="Comprar para obra" subtitle="Peça o que falta para a obra e acompanhe até chegar."/>
   {error&&<ErrorBox message={error}/>} 
   <Card><label className="v12-picker">Obra<select value={workId} onChange={e=>{setWorkId(e.target.value);setPurchaseId("");}}><option value="">Selecione uma obra</option>{works.map(w=><option key={w.id} value={w.id}>Obra {w.work_number} — {w.client_name||w.name} • {w.missing_item_count||0} falta(s) • {w.open_purchase_count||0} compra(s)</option>)}</select></label></Card>
   {work&&<>

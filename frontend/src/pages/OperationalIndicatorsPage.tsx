@@ -16,10 +16,10 @@ export function OperationalIndicatorsPage(){
  async function load(){const[d,t]=await Promise.all([api<Dash>(`/operational-indicators/dashboard?days=${days}`),api<any[]>('/operational-indicators/stage-times')]);setData(d);setStageTimes(t);}
  useEffect(()=>{void load().catch(e=>setError(e.message));},[days]);
  async function saveSettings(e:FormEvent<HTMLFormElement>){e.preventDefault();const o=Object.fromEntries(new FormData(e.currentTarget));try{setBusy(true);await api('/operational-indicators/settings',{method:'PUT',body:JSON.stringify(o)});await load();}catch(e:any){setError(e.message);}finally{setBusy(false);}}
- if(!data)return <><PageHeader title="FX v14 — Indicadores Operacionais" subtitle="Leitura gerencial da operação por Obras."/>{error&&<ErrorBox message={error}/>}<p>Carregando...</p></>;
+ if(!data)return <><PageHeader title="Indicadores" subtitle="Leitura gerencial da operação por Obras."/>{error&&<ErrorBox message={error}/>}<p>Carregando...</p></>;
  const s=data.summary,p=data.purchases,st=data.stock,a=data.schedule,c=data.cycle;
  return <>
-  <PageHeader title="FX v14 — Indicadores Operacionais" subtitle="Obras, atrasos, gargalos, compras, estoque e agenda em uma leitura simples."/>
+  <PageHeader title="Indicadores" subtitle="Obras, atrasos, gargalos, compras, estoque e agenda em uma leitura simples."/>
   {error&&<ErrorBox message={error}/>}
   <div className="v14-toolbar"><label>Período<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={7}>7 dias</option><option value={30}>30 dias</option><option value={60}>60 dias</option><option value={90}>90 dias</option><option value={180}>180 dias</option></select></label><span>Atualização calculada com os dados atuais do sistema</span></div>
 

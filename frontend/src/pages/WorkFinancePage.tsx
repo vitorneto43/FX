@@ -15,12 +15,12 @@ export function WorkFinancePage(){
  async function saveProfile(e:FormEvent<HTMLFormElement>){e.preventDefault();try{setBusy(true);const body=Object.fromEntries(new FormData(e.currentTarget));await api(`/work-finance/works/${selected}/profile`,{method:"PUT",body:JSON.stringify(body)});await Promise.all([load(),open(selected)]);}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  async function addEntry(e:FormEvent<HTMLFormElement>){e.preventDefault();try{setBusy(true);const form=e.currentTarget,body=Object.fromEntries(new FormData(form));await api(`/work-finance/works/${selected}/entries`,{method:"POST",body:JSON.stringify(body)});form.reset();await Promise.all([load(),open(selected)]);}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  async function markPaid(id:string){try{setBusy(true);await api(`/work-finance/entries/${id}`,{method:"PATCH",body:JSON.stringify({status:"paid"})});await Promise.all([load(),open(selected)]);}catch(e:any){setError(e.message)}finally{setBusy(false)}}
- if(!data)return <><PageHeader title="FX v15 — Financeiro por Obra" subtitle="Receitas, custos e margem ligados à operação."/>{error&&<ErrorBox message={error}/>}<p>Carregando...</p></>;
+ if(!data)return <><PageHeader title="Financeiro das obras" subtitle="Receitas, custos e margem ligados à operação."/>{error&&<ErrorBox message={error}/>}<p>Carregando...</p></>;
  const s=data.summary;
  return <>
-  <PageHeader title="FX v15 — Financeiro Integrado por Obra" subtitle="Quanto vendeu, recebeu, gastou e quanto cada Obra está deixando de resultado."/>
+  <PageHeader title="Financeiro das obras" subtitle="Quanto vendeu, recebeu, gastou e quanto cada obra deixa de lucro."/>
   {error&&<ErrorBox message={error}/>}
-  <div className="v15-toolbar"><label>Período<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={30}>30 dias</option><option value={60}>60 dias</option><option value={90}>90 dias</option><option value={180}>180 dias</option></select></label><span>Compras da v12 entram automaticamente no custo comprometido.</span></div>
+  <div className="v15-toolbar"><label>Período<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={30}>30 dias</option><option value={60}>60 dias</option><option value={90}>90 dias</option><option value={180}>180 dias</option></select></label><span>As compras da obra entram sozinhas no custo.</span></div>
   <div className="v15-kpis">
    <div><span>Contratado</span><strong>{brl(s.contracted)}</strong></div>
    <div><span>Recebido</span><strong>{brl(s.received)}</strong></div>

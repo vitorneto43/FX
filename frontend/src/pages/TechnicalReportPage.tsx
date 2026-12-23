@@ -19,7 +19,7 @@ export function TechnicalReportPage(){
  async function addPhoto(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=e.currentTarget;const payload=Object.fromEntries(new FormData(f));await run(()=>api(`/technical-reports/work/${selected}/photo`,{method:"POST",body:JSON.stringify(payload)}));f.reset();}
  async function sign(){await run(()=>api(`/technical-reports/work/${selected}/sign`,{method:"PUT",body:JSON.stringify({client_name:form.client_name||null,client_approved:true,technician_name:form.technician_name||null})}));}
  return <>
-  <PageHeader title="FX v10 — Laudo Técnico Mobile" subtitle="Inspeção técnica vinculada à Obra, com checklist, ficha técnica, evidências, conclusão, aceite e histórico permanente."/>
+  <PageHeader title="Medição e laudo técnico" subtitle="Checklist, medidas, fotos e assinatura do cliente, direto do celular."/>
   {error&&<ErrorBox message={error}/>} 
   <Card><label className="v10-work-picker">Obra<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Selecione uma obra</option>{works.map(w=><option key={w.id} value={w.id}>Obra {w.work_number} — {w.client_name||w.name}</option>)}</select></label></Card>
   {detail&&<div className="v10-mobile-shell">
