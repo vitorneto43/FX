@@ -103,6 +103,7 @@ export function WorkCentralPage(){
           <div><strong>Fluxo da obra</strong><div className="v9-stage-buttons">{stages.map(s=><button disabled={saving||detail.work.flow_stage===s.key} className={detail.work.flow_stage===s.key?"active-stage":""} onClick={()=>changeStage(s.key)} key={s.key}>{s.label}</button>)}</div></div>
           <label>Motivo da espera<select value={detail.work.waiting_reason||""} disabled={saving} onChange={e=>setWaiting(e.target.value)}>{waitingReasons.map(r=><option key={r} value={r}>{r||"Sem espera / em andamento"}</option>)}</select></label>
         </div>
+        {detail.work.flow_stage==="completed"&&<p>Obra finalizada. <a href={`https://www.veigasoftwares.com.br/ant/?em=FX&pedido=${encodeURIComponent(`Faça o relatório da obra ${detail.work.work_number}, com gráficos e apresentação`)}`} target="_blank" rel="noopener">Gerar relatório com o ANT</a></p>}
         {detail.work.waiting_reason&&<p className="v9-waiting-banner">⚠ Esta obra está parada: <strong>{detail.work.waiting_reason}</strong>{detail.work.waiting_since&&<> desde {new Date(detail.work.waiting_since).toLocaleString("pt-BR")}</>}</p>}
       </Card>
 

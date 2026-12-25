@@ -8,10 +8,10 @@ import { authForAccount, type AuthRequest, type AuthUser } from "../middleware/a
 
 export const authRouter = Router();
 
-async function session(user: AuthUser, company: Company) {
+async function session(user: AuthUser, company: Company, expiresIn: "12h" | "30d" = "12h") {
   const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
   return {
-    token: jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn: "12h" }),
+    token: jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn }),
     user: { ...payload, company: publicCompany(company), platform_admin: await isPlatformAdmin(user.email) }
   };
 }
@@ -57,7 +57,7 @@ authRouter.post("/register", async (req: Request, res) => {
 });
 
 authRouter.post("/login", async (req: Request, res) => {
-  const { email, password } = req.body ?? {};
+  const { email, password, app } = req.body ?? {};
   const user = (await adminPool.query(
     "SELECT id,name,email,role,password_hash,active,tenant_id FROM users WHERE email=LOWER($1)",
     [String(email ?? "").trim()])).rows[0];
@@ -66,7 +66,8 @@ authRouter.post("/login", async (req: Request, res) => {
     return res.status(401).json({ message: "E-mail ou senha inválidos." });
   }
   const company = (await adminPool.query("SELECT * FROM companies WHERE id=$1", [user.tenant_id])).rows[0];
-  return res.json(await session(user, company));
+  // O conector do ANT fica ligado por mais tempo. O acesso é conferido no banco a cada pedido.
+  return res.json(await session(user, company, app === "ant" ? "30d" : "12h"));
 });
 
 authRouter.get("/me", authForAccount, async (req: AuthRequest, res) => {
