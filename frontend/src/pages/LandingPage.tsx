@@ -7,9 +7,9 @@ import "../landing.css";
 const WHATSAPP = `https://wa.me/5581992512747?text=${encodeURIComponent("Olá! Quero conhecer o FX para a minha vidraçaria.")}`;
 
 const SCREENS = [
-  { img: "/tela-inicio.webp", title: "O que eu resolvo primeiro hoje?", text: "A tela inicial mostra o que está atrasado, os vidros que faltam pedir e as obras próximas com algo faltando.", alt: "Tela inicial do FX no celular, com tarefas urgentes e vidros para pedir" },
-  { img: "/tela-obras.webp", title: "Em que pé está cada obra?", text: "Cada projeto anda da medição até a entrega. Um cliente pode ter vários, e cada um guarda as próprias medidas, compras, fotos e documentos.", alt: "Tela de obras do FX no celular, separadas por etapa" },
-  { img: "/tela-financeiro.webp", title: "Essa obra deu lucro?", text: "O FX junta o que você vendeu, recebeu e gastou em cada obra. As compras entram sozinhas no custo.", alt: "Financeiro do FX no celular, com valores vendidos, recebidos e a receber" },
+  { img: "/tela-inicio.webp", title: "O que eu resolvo primeiro hoje?", alt: "Tela inicial do FX no celular, com tarefas urgentes e vidros para pedir" },
+  { img: "/tela-obras.webp", title: "Em que pé está cada obra?", alt: "Tela de obras do FX no celular, separadas por etapa" },
+  { img: "/tela-financeiro.webp", title: "Essa obra deu lucro?", alt: "Financeiro do FX no celular, com valores vendidos, recebidos e a receber" },
 ];
 
 const STAGES = [
@@ -28,33 +28,27 @@ const FAQ = [
   ["O FX emite nota fiscal?", "Ainda não. Você pode guardar a nota junto da obra, na área de documentos."],
 ];
 
-/** Prancheta: a pessoa digita a medida e vê a peça cotada, como no projeto técnico do FX. */
-function MeasurePad() {
-  const [w, setW] = useState("1200"), [h, setH] = useState("1900"), [n, setN] = useState("2");
-  const clamp = (v: string, max: number) => Math.min(Math.max(Math.round(Number(v)) || 0, 0), max);
-  const W = clamp(w, 6000), H = clamp(h, 6000), N = clamp(n, 999);
-  const scale = Math.min(230 / Math.max(W, 1), 230 / Math.max(H, 1));
-  const pw = Math.max(W * scale, 14), ph = Math.max(H * scale, 14);
-  const x = 60 + (230 - pw) / 2, y = 22 + (230 - ph) / 2;
-  const area = (W * H * N) / 1_000_000;
-  const field = (label: string, value: string, set: (v: string) => void, max: number) =>
-    <label>{label}<input type="number" inputMode="numeric" min={1} max={max} value={value} onChange={e => set(e.target.value)} /></label>;
+/** O vidraceiro faz a própria conta: o FX não promete nada, só multiplica o que ele escreveu. */
+function LossPad() {
+  const [cost, setCost] = useState(""), [times, setTimes] = useState("");
+  const number = (v: string, max: number) => Math.min(Math.max(Number(v.replace(/\./g, "").replace(",", ".")) || 0, 0), max);
+  const C = number(cost, 1_000_000), T = number(times, 200), year = C * T * 12;
+  const reais = (v: number) => money.format(v).replace(",00", "");
+  const field = (label: string, hint: string, value: string, set: (v: string) => void) =>
+    <label>{label}<input type="text" inputMode="decimal" maxLength={10} placeholder={hint} value={value} onChange={e => set(e.target.value.replace(/[^\d.,]/g, ""))} /></label>;
   return <div className="lp-pad">
-    <svg viewBox="0 0 350 310" role="img" aria-label={`Vidro de ${W} por ${H} milímetros`}>
-      <rect className="glass" x={x} y={y} width={pw} height={ph} />
-      <path className="shine" d={`M${x + pw * .18} ${y + ph * .42}L${x + pw * .5} ${y + ph * .1}M${x + pw * .18} ${y + ph * .56}L${x + pw * .66} ${y + ph * .1}`} />
-      <g className="dim">
-        <path d={`M${x} ${y + ph + 6}V${y + ph + 26}M${x + pw} ${y + ph + 6}V${y + ph + 26}M${x} ${y + ph + 18}H${x + pw}`} />
-        <path d={`M${x - 6} ${y}H${x - 26}M${x - 6} ${y + ph}H${x - 26}M${x - 18} ${y}V${y + ph}`} />
-        <text x={x + pw / 2} y={y + ph + 40} textAnchor="middle">{W}</text>
-        <text x={x - 28} y={y + ph / 2} textAnchor="middle" transform={`rotate(-90 ${x - 28} ${y + ph / 2})`}>{H}</text>
-      </g>
+    <svg viewBox="0 0 350 190" aria-hidden="true">
+      <rect className="glass" x="75" y="14" width="200" height="162" />
+      {year ? <path className="crack" d="M182 88L236 14M182 88L275 104M182 88L214 176M182 88L112 176M182 88L75 122M182 88L128 14M209 51L226 92L198 132L147 132L128 105L155 51Z" />
+        : <path className="shine" d="M111 82L165 28M111 105L188 28" />}
     </svg>
     <div className="lp-pad-fields">
-      {field("Largura (mm)", w, setW, 6000)}{field("Altura (mm)", h, setH, 6000)}{field("Peças", n, setN, 999)}
+      {field("Quanto custou? (R$)", "Ex.: 800", cost, setCost)}{field("Vezes por mês?", "Ex.: 2", times, setTimes)}
     </div>
-    <p className="lp-pad-total" aria-live="polite"><strong>{area.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²</strong> de vidro</p>
-    <p className="lp-pad-note">No FX, a medida vira peça do projeto e entra na lista de material da obra.</p>
+    <div aria-live="polite">{year ? <>
+      <p className="lp-pad-total"><strong>{reais(year)}</strong> por ano</p>
+      <p className="lp-pad-note">Conta sua: {reais(C)}, {T.toLocaleString("pt-BR")} {T === 1 ? "vez" : "vezes"} por mês, em 12 meses. O que você faria com esse dinheiro?</p>
+    </> : <p className="lp-pad-note">Escreva os dois números e veja quanto dá num ano.</p>}</div>
   </div>;
 }
 
@@ -69,42 +63,40 @@ export function LandingPage() {
 
   return <div className="lp">
     <header className="lp-top"><div className="lp-in">
-      <span className="lp-logo">FX</span>
+      <span className="lp-name"><span className="lp-logo">FX</span> Para vidraçarias</span>
       <nav aria-label="Página"><a href="#precos" onClick={go("precos")}>Preços</a><a href="#/entrar">Entrar</a></nav>
     </div></header>
 
     <main>
       <section className="lp-hero"><div className="lp-in">
         <div className="lp-hero-text">
-          <h1>O sistema da sua vidraçaria, da medição ao lucro</h1>
-          <p>Projetos, pedidos de vidro, estoque, agenda de instalação e financeiro no mesmo lugar. Feito só para vidraçaria.</p>
+          <h1>Quanto custou a última obra que deu errado?</h1>
+          <p>Vidro pedido errado, viagem perdida, retrabalho, desconto para o cliente não reclamar. Qual foi a sua?</p>
           <div className="lp-cta">
             <a className="lp-btn" href="#/cadastro">Testar grátis por 14 dias</a>
-            <a className="lp-btn alt" href="#precos" onClick={go("precos")}>Ver preços</a>
           </div>
           <p className="lp-small">Não pede cartão. Funciona no celular e no computador.</p>
         </div>
-        <MeasurePad />
+        <LossPad />
       </div></section>
 
       <section className="lp-screens"><div className="lp-in">
-        <h2>Três perguntas que o FX responde na hora</h2>
+        <h2>E hoje, você sabe responder?</h2>
         <div className="lp-shots">{SCREENS.map(s => <figure key={s.img}>
-          <figcaption><h3>{s.title}</h3><p>{s.text}</p></figcaption>
+          <figcaption><h3>{s.title}</h3></figcaption>
           <img src={s.img} alt={s.alt} width={780} height={1240} loading="lazy" />
         </figure>)}</div>
         <p className="lp-small">Telas reais do FX, com dados de exemplo.</p>
       </div></section>
 
       <section className="lp-flow"><div className="lp-in">
-        <h2>Cada etapa com a sua conferência</h2>
-        <p className="lp-lead">Antes de passar a obra adiante, você confere a lista da etapa. Toda a equipe vê o que já foi feito e o que falta.</p>
+        <h2>Em qual etapa a sua obra costuma travar?</h2>
         <ol>{STAGES.map(s => <li key={s.name}><h3>{s.name}</h3><ul>{s.items.map(i => <li key={i}>{i}</li>)}</ul></li>)}</ol>
       </div></section>
 
       <section className="lp-prices" id="precos"><div className="lp-in">
-        <h2>Todas as funções em todos os planos</h2>
-        <p className="lp-lead">Você paga pelo tamanho da equipe e pela quantidade de projetos em aberto. Projeto finalizado não conta.</p>
+        <h2>Preços</h2>
+        <p className="lp-lead">Quantas pessoas trabalham com você, e quantos projetos estão em aberto agora? O preço depende só disso. Todos os planos têm todas as funções, e projeto finalizado não conta.</p>
         {plans ? <div className="lp-plans">{plans.map(p => <div key={p.id} className="lp-plan">
           <h3>{p.name}</h3>
           <p className="lp-price">{p.price_cents ? <><strong>{money.format(p.price_cents / 100).replace(",00", "")}</strong> por mês</> : <strong>Fale com a gente</strong>}</p>
@@ -125,7 +117,7 @@ export function LandingPage() {
       </div></section>
 
       <section className="lp-end"><div className="lp-in">
-        <h2>Cadastre a primeira obra hoje</h2>
+        <h2>Qual obra você cadastraria primeiro?</h2>
         <div className="lp-cta">
           <a className="lp-btn" href="#/cadastro">Testar grátis por 14 dias</a>
           <a className="lp-btn alt" href={WHATSAPP} target="_blank" rel="noreferrer">Tirar dúvida no WhatsApp</a>
