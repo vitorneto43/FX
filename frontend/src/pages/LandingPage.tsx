@@ -74,6 +74,7 @@ export function LandingPage() {
           <p>Vidro pedido errado, viagem perdida, retrabalho, desconto para o cliente não reclamar. Qual foi a sua?</p>
           <div className="lp-cta">
             <a className="lp-btn" href="#/cadastro">Testar grátis por 14 dias</a>
+            <a className="lp-btn alt" href="#precos" onClick={go("precos")}>Ver preços</a>
           </div>
           <p className="lp-small">Não pede cartão. Funciona no celular e no computador.</p>
         </div>
